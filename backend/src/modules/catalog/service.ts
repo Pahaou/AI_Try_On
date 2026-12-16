@@ -6,7 +6,7 @@ import type { ProductKey, ProductQuery } from './validators.js';
 const imageUrl = (storageKey: string) =>
   `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto/${storageKey}`;
 
-const toPublicProduct = <T extends repository.ProductRow>(product: T) => ({
+export const toPublicProduct = <T extends repository.ProductRow>(product: T) => ({
   ...product,
   shades: product.shades.map((shade) => ({ ...shade, coverage: shade.coverage.toNumber() })),
   images: product.images.map(({ storageKey, ...image }) => ({ ...image, url: imageUrl(storageKey) }))
@@ -20,9 +20,15 @@ export async function listProducts(query: ProductQuery) {
   return { items: items.map(toPublicProduct), page: query.page, limit: query.limit, total };
 }
 
-export async function getProduct(key: ProductKey) {
+/** Sản phẩm đang bán, hoặc lỗi 404. */
+export async function requireProduct(key: ProductKey) {
   const product = await repository.findProduct(key);
   if (!product) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm');
+  return product;
+}
+
+export async function getProduct(key: ProductKey) {
+  const product = await requireProduct(key);
   return {
     ...toPublicProduct(product),
     ingredients: product.ingredients.map(({ ingredient }) => ingredient),

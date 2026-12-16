@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
+import { refreshSession, useAuth } from '../stores/auth';
+import { clearFavorites, loadFavorites } from '../stores/favorites';
 import type { Named } from '../types/catalog';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -14,6 +16,15 @@ export function Layout() {
   const navigationType = useNavigationType();
   const main = useRef<HTMLElement>(null);
   const lastPath = useRef(pathname);
+
+  const userId = useAuth((state) => state.user?.id);
+  useEffect(() => void refreshSession(), []);
+  useEffect(() => {
+    if (!userId) return;
+    // Không có danh sách này thì trang vẫn dùng được, chỉ là biểu tượng tim chưa đúng
+    loadFavorites().catch(console.error);
+    return clearFavorites;
+  }, [userId]);
 
   // Sang trang mới thì về đầu trang và chuyển tiêu điểm; nút quay lại của trình duyệt tự khôi phục vị trí cũ
   useEffect(() => {

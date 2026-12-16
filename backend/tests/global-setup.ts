@@ -12,6 +12,9 @@ export default async function setup() {
 
   // Chạy hai lần để bảo đảm migration và seed lặp lại được.
   for (let run = 0; run < 2; run++) {
-    execSync('npm run db:deploy', { env: { ...process.env, DATABASE_URL: testUrl.href }, stdio: 'pipe' });
+    execSync('npm run db:deploy', {
+      env: { ...process.env, DATABASE_URL: testUrl.href, ADMIN_EMAIL: 'admin@example.test', ADMIN_PASSWORD: 'admin-password' },
+      stdio: 'pipe'
+    });
   }
 }

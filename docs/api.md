@@ -9,9 +9,9 @@
 
 | HTTP | Mã lỗi |
 |---|---|
-| 400 | `VALIDATION_ERROR` |
+| 400 | `VALIDATION_ERROR`, `INVALID_RESET_TOKEN` |
 | 401 | `UNAUTHENTICATED` |
-| 403 | `FORBIDDEN`, `CONSENT_REQUIRED` |
+| 403 | `FORBIDDEN`, `WRONG_PASSWORD`, `CONSENT_REQUIRED` |
 | 404 | `NOT_FOUND` |
 | 409 | `CONFLICT` |
 | 413, 415 | `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA` |
@@ -28,25 +28,25 @@ Cột Quyền: K là khách, U là USER, A là ADMIN.
 |---|---|---|
 | `POST /auth/register` | K | `{email, password, name}` → 201 `{user, accessToken}` và cookie |
 | `POST /auth/login` | K | `{email, password}` → `{user, accessToken}` và cookie |
-| `POST /auth/refresh` | Cookie | → `{accessToken}`, xoay cookie |
+| `POST /auth/refresh` | Cookie | → `{user, accessToken}`, xoay cookie. Không có cookie thì trả 204 |
 | `POST /auth/logout` | Cookie | 204 |
 | `POST /auth/password/forgot` | K | `{email}` → luôn 202 |
 | `POST /auth/password/reset` | K | `{token, password}` → 204 |
 | `GET /auth/profile` | U | `{id, email, name, roles}` |
 | `PATCH /auth/profile` | U | `{name}` |
-| `PUT /auth/password` | U | `{currentPassword, newPassword}` → 204 |
+| `PUT /auth/password` | U | `{currentPassword, newPassword}` → `{user, accessToken}` và cookie mới; đóng mọi phiên khác |
 | `DELETE /auth/profile` | U | `{password}` → 204 |
 
-Đăng nhập, đăng ký và quên mật khẩu bị giới hạn tần suất theo IP.
+Giới hạn theo IP: 10 lần sai mật khẩu mỗi 15 phút, 20 lần đăng ký mỗi giờ, 5 yêu cầu quên mật khẩu mỗi 15 phút. Mỗi tài khoản nhận tối đa một email đặt lại mỗi phút.
 
 ## Catalog
 
 | Endpoint | Quyền | Ghi chú |
 |---|---|---|
 | `GET /products` | K | `q, categoryId, brandId, tryOnType, featured, sort=newest\|price_asc\|price_desc`. `q` tìm trong tên, thương hiệu và danh mục, không phân biệt dấu. `categoryId` gồm cả danh mục con |
-| `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn. Mỗi SKU có `price` đã tính và `inStock`, không có số tồn kho. Điểm đánh giá thêm ở Giai đoạn 4 |
+| `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn. Mỗi SKU có `price` đã tính và `inStock`, không có số tồn kho |
 | `GET /products/:id/shades` | K | `[{id, code, name, hexColor, finish, coverage}]` |
-| `GET /products/:id/reviews` | K | Chỉ đánh giá đã duyệt |
+| `GET /products/:id/reviews` | K | Chỉ đánh giá đã duyệt. Danh sách có thêm `averageRating`, mỗi mục có `authorName` |
 | `GET /categories`, `GET /brands` | K | Chỉ trả mục đang có sản phẩm bán |
 
 Ảnh trả về dạng `url`, không trả `storageKey`. Không trả `deletedAt` hay trạng thái nội bộ.
@@ -83,7 +83,8 @@ Tương ứng với endpoint trong yêu cầu ban đầu:
 
 | Endpoint | Quyền |
 |---|---|
-| `GET /favorites`, `PUT /favorites/:productId`, `DELETE /favorites/:productId` | U |
+| `GET /favorites`, `GET /favorites/ids`, `PUT /favorites/:productId`, `DELETE /favorites/:productId` | U |
+| `GET /reviews/mine` | U |
 | `POST /reviews` `{productId, rating, body?}` | U |
 | `PATCH /reviews/:id`, `DELETE /reviews/:id` | Chủ sở hữu |
 

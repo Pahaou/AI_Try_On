@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
-import { CAMERA_FILE, OUTPUT_DIR } from './e2e/fixtures';
+import { ADMIN, CAMERA_FILE, OUTPUT_DIR } from './e2e/fixtures';
 
 const envFile = new URL('../.env', import.meta.url);
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -9,8 +9,17 @@ if (!process.env.DATABASE_URL) throw new Error('Cần DATABASE_URL trong .env đ
 // Database và cổng riêng, để không đụng dữ liệu và server đang dùng khi phát triển
 const databaseUrl = new URL(process.env.DATABASE_URL);
 databaseUrl.pathname += '_e2e';
-const env = { DATABASE_URL: databaseUrl.href, BACKEND_PORT: '3100', FRONTEND_PORT: '5273' };
 const baseURL = 'http://localhost:5273';
+const env = {
+  DATABASE_URL: databaseUrl.href,
+  BACKEND_PORT: '3100',
+  FRONTEND_PORT: '5273',
+  APP_URL: baseURL,
+  // Hộp thư giả của Docker Compose; test đọc email từ đây
+  SMTP_URL: 'smtp://127.0.0.1:1025',
+  ADMIN_EMAIL: ADMIN.email,
+  ADMIN_PASSWORD: ADMIN.password
+};
 
 export default defineConfig({
   testDir: 'e2e',

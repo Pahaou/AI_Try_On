@@ -48,9 +48,9 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 ## Giai đoạn 4: Tài khoản
 
-- [ ] Đăng ký, đăng nhập, refresh, đăng xuất, phân quyền; admin đầu tiên từ biến môi trường.
-- [ ] Quên và đặt lại mật khẩu.
-- [ ] Hồ sơ, yêu thích, đánh giá; hiện điểm và đánh giá ở trang chi tiết.
+- [x] Đăng ký, đăng nhập, refresh, đăng xuất, phân quyền; admin đầu tiên từ biến môi trường.
+- [x] Quên và đặt lại mật khẩu.
+- [x] Hồ sơ, yêu thích, đánh giá; hiện điểm và đánh giá ở trang chi tiết. Duyệt đánh giá mới có API, giao diện làm ở Giai đoạn 6.
 
 ## Giai đoạn 5: Lưu kết quả
 
@@ -86,7 +86,7 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 | Câu hỏi | Cần trước | Mặc định nếu không có ý kiến |
 |---|---|---|
-| Dịch vụ gửi email? | Giai đoạn 4 | SMTP cấu hình qua biến môi trường |
+| Dịch vụ gửi email thật? | Khi triển khai | Đang dùng hộp thư giả Mailpit; đặt `DOCKER_SMTP_URL` và `MAIL_FROM` để đổi |
 | Thời hạn lưu ảnh? | Giai đoạn 5 | Ảnh gốc 30 ngày, kết quả tới khi người dùng xóa |
 | Tài khoản Cloudinary? | Giai đoạn 5 | Không có mặc định, cần API key |
 | Chatbot dùng mô hình ngôn ngữ nào? | Giai đoạn 9 | Không có mặc định, cần chọn nhà cung cấp |

@@ -3,8 +3,12 @@ x-backend: &backend
     context: .
     dockerfile: backend/Dockerfile
   image: beauty-tryon-backend
-  environment:
+  environment: &backend-env
     DATABASE_URL: postgresql://${POSTGRES_USER:-beauty_app}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-beauty_tryon}?schema=public
+    APP_URL: ${APP_URL:-http://localhost:5173}
+    JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env}
+    SMTP_URL: ${DOCKER_SMTP_URL:-smtp://mailpit:1025}
+    MAIL_FROM: ${MAIL_FROM:-Mai Beauty <no-reply@localhost>}
     CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
 
 services:
@@ -25,10 +29,22 @@ services:
       timeout: 5s
       retries: 10
 
+  # Hộp thư giả để phát triển: nhận mọi email, không gửi ra ngoài. Xem tại http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   # Chạy một lần: migration và seed, xong thì thoát
   migrate:
     <<: *backend
     command: npm run db:deploy
+    environment:
+      <<: *backend-env
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy

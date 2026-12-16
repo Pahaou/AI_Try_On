@@ -123,7 +123,7 @@ Soft delete (`deleted_at`) có ở `users`, `products`, `tryon_sessions`, `tryon
 
 - Đăng ký: tạo người dùng và gán vai trò.
 - Đặt lại mật khẩu: đổi mật khẩu, đánh dấu token đã dùng, thu hồi phiên.
-- Xoay refresh token.
+- Xoay refresh token: đánh dấu bằng `UPDATE` có điều kiện. `revoked_at` chỉ có nghĩa "đã đổi lấy token mới"; đăng xuất và đổi mật khẩu xóa hẳn dòng.
 - Lưu sản phẩm cùng màu, SKU và thành phần.
 - Đặt hàng: trừ kho có điều kiện `stock >= quantity`, tạo đơn và dòng đơn.
 
@@ -136,4 +136,4 @@ Dùng extension `unaccent` để "son moi" khớp "Son môi". Mọi từ khóa p
 ## Migration và seed
 
 - Migration có phiên bản; local dùng `prisma migrate dev`, khi triển khai dùng `prisma migrate deploy`.
-- Seed tạo vai trò và catalog mẫu. Khi đã có bất kỳ sản phẩm nào ngoài catalog mẫu, seed không thêm sản phẩm nữa. Chạy lại không ghi đè dữ liệu đã sửa. Tài khoản admin từ biến môi trường được thêm ở Giai đoạn 4.
+- Seed tạo vai trò và catalog mẫu. Khi đã có bất kỳ sản phẩm nào ngoài catalog mẫu, seed không thêm sản phẩm nữa. Chạy lại không ghi đè dữ liệu đã sửa. Nếu có `ADMIN_EMAIL`, `ADMIN_PASSWORD` và chưa có quản trị viên nào, seed tạo tài khoản quản trị đầu tiên.

@@ -29,13 +29,13 @@ const blankImage = (page: Page) =>
     return canvas.toDataURL('image/png').split(',')[1];
   });
 
-/** Ghi lại mọi lỗi và mọi yêu cầu mạng có thân. */
+/** Ghi lại mọi lỗi và mọi yêu cầu mạng có gửi dữ liệu. */
 function watch(page: Page) {
   const seen = { errors: [] as string[], bodies: [] as { url: string; method: string; body: unknown }[] };
   page.on('pageerror', (error) => seen.errors.push(error.message));
   page.on('request', (request) => {
     const body = request.postDataBuffer();
-    if (request.method() !== 'GET' || body) {
+    if (body) {
       seen.bodies.push({ url: new URL(request.url()).pathname, method: request.method(), body: JSON.parse(String(body)) });
     }
   });

@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     globalSetup: 'tests/global-setup.ts',
-    env: { DATABASE_URL: testUrl.href, CLOUDINARY_CLOUD_NAME: 'test-cloud' },
+    env: { DATABASE_URL: testUrl.href, CLOUDINARY_CLOUD_NAME: 'test-cloud', APP_URL: 'https://shop.test' },
     // Các file test dùng chung một database
     fileParallelism: false
   }

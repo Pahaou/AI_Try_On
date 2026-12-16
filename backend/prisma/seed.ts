@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import { hashPassword } from '../src/modules/auth/password.ts';
 import { sampleProducts } from './sample-catalog.ts';
 
 const prisma = new PrismaClient();
@@ -45,10 +46,30 @@ async function seedSampleCatalog() {
   }
 }
 
+async function seedAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD?.normalize('NFC');
+  if (!email || !password || (await prisma.userRole.count({ where: { role: { code: 'ADMIN' } } })) > 0) return;
+  if (password.length < 12) throw new Error('ADMIN_PASSWORD cần ít nhất 12 ký tự');
+  // Ai cũng có thể đăng ký trước bằng email này, nên không tự nâng quyền tài khoản có sẵn
+  if (await prisma.user.findUnique({ where: { email } })) {
+    throw new Error('ADMIN_EMAIL đã thuộc về một tài khoản thường, hãy dùng email khác');
+  }
+  await prisma.user.create({
+    data: {
+      email,
+      name: 'Quản trị viên',
+      passwordHash: await hashPassword(password),
+      roles: { create: ['USER', 'ADMIN'].map((code) => ({ role: { connect: { code } } })) }
+    }
+  });
+}
+
 async function main() {
   for (const code of ['USER', 'ADMIN']) {
     await prisma.role.upsert({ where: { code }, update: {}, create: { code } });
   }
+  await seedAdmin();
   await seedSampleCatalog();
 }
 

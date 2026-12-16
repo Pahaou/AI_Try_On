@@ -1,12 +1,14 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../stores/auth';
 import type { Named } from '../types/catalog';
 
 export function Header({ categories = [] }: { categories?: Named[] }) {
   const [open, setOpen] = useState(false);
   const { pathname, key } = useLocation();
   const [params] = useSearchParams();
+  const { user, ready } = useAuth();
   const activeCategory = params.get('categoryId');
 
   useEffect(() => setOpen(false), [key]);
@@ -45,6 +47,7 @@ export function Header({ categories = [] }: { categories?: Named[] }) {
           {categories.map(({ id, name }) =>
             link(`/products?categoryId=${id}`, name, pathname === '/products' && activeCategory === id)
           )}
+          {ready && (user ? link('/profile', 'Tài khoản', pathname === '/profile') : link('/login', 'Đăng nhập', pathname === '/login'))}
           <Link to="/try-on" className="button primary mt-3 lg:mt-0">Thử son ảo</Link>
         </nav>
       </div>

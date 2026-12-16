@@ -4,7 +4,7 @@ import type { ProductKey, ProductQuery } from './validators.js';
 
 const namedSelect = { id: true, name: true, slug: true } as const;
 
-const productSelect = {
+export const productSelect = {
   id: true,
   name: true,
   slug: true,

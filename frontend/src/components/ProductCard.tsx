@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { Product } from '../types/catalog';
 import { formatPrice } from '../utils/format';
 import { canTryOn, tryOnPath } from '../utils/tryon';
+import { FavoriteButton } from './FavoriteButton';
 
 export function ProductCard({ product }: { product: Product }) {
   const { name, slug, brand, price, shades, images } = product;
@@ -19,7 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <p className="text-sm text-muted">{brand.name}</p>
       <h3 className="mt-1 font-medium">
-        {/* Phủ liên kết lên cả thẻ, trừ nút thử ở dưới */}
+        {/* Phủ liên kết lên cả thẻ, trừ nút yêu thích và nút thử */}
         <Link to={`/products/${slug}`} className="underline-offset-4 after:absolute after:inset-0 hover:underline">{name}</Link>
       </h3>
       <p className="mt-1 text-sm">{formatPrice(price)}</p>
@@ -30,6 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
           ))}
         </div>
       )}
+      <FavoriteButton product={product} className="absolute right-2 top-2" />
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 text-sm">
         <span className="flex min-h-11 items-center text-muted">{shades.length} màu</span>
         {canTryOn(product) && (

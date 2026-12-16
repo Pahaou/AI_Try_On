@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { FavoriteButton } from '../components/FavoriteButton';
 import { LoadError } from '../components/LoadError';
 import { ShadePicker } from '../components/ShadePicker';
+import { ReviewSection } from '../features/reviews/ReviewSection';
 import { useApi } from '../hooks/useApi';
 import { usePageTitle } from '../hooks/usePageTitle';
 import type { ProductDetail, Shade } from '../types/catalog';
@@ -48,10 +50,13 @@ function Detail({ product }: { product: ProductDetail }) {
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
         <Gallery product={product} shade={shade} />
         <div className="flex min-w-0 flex-col gap-6">
-          <div>
-            <p className="text-sm text-muted">{product.brand.name}</p>
-            <h1 className="mt-1 text-balance font-display text-3xl lg:text-4xl">{product.name}</h1>
-            <p className="mt-3 text-lg">{formatPrice(product.price)}</p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-sm text-muted">{product.brand.name}</p>
+              <h1 className="mt-1 text-balance font-display text-3xl lg:text-4xl">{product.name}</h1>
+              <p className="mt-3 text-lg">{formatPrice(product.price)}</p>
+            </div>
+            <FavoriteButton product={product} className="shrink-0" />
           </div>
           <p className="max-w-prose leading-relaxed">{product.description}</p>
           {shade && (
@@ -71,6 +76,7 @@ function Detail({ product }: { product: ProductDetail }) {
           )}
         </div>
       </div>
+      <ReviewSection productId={product.id} />
     </div>
   );
 }

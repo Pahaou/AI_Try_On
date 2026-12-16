@@ -10,6 +10,11 @@ const result = z
   .object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     BACKEND_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    // Địa chỉ người dùng mở website, dùng để tạo liên kết trong email
+    APP_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, '')).default('http://localhost:5173'),
+    JWT_ACCESS_SECRET: z.string().min(32),
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+    MAIL_FROM: z.string().min(1).default('Mai Beauty <no-reply@localhost>'),
     CLOUDINARY_CLOUD_NAME: z.string().default('')
   })
   .safeParse(process.env);

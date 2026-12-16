@@ -4,28 +4,28 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 ## Trạng thái
 
-Đã có nền tảng, thử son ảo, catalog và trang chủ (Giai đoạn 1 đến 3). Còn lại ở [roadmap](tasks/todo.md).
+Đã có nền tảng, thử son ảo, catalog, trang chủ và tài khoản (Giai đoạn 1 đến 4). Còn lại ở [roadmap](tasks/todo.md).
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử son bằng ảnh tải lên hoặc ảnh chụp từ camera | Đăng nhập, hồ sơ, admin, cộng đồng |
-| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử | Auth, lưu kết quả, admin, community |
+| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử son bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá | Lưu kết quả, admin, cộng đồng |
+| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, xác thực, yêu thích, đánh giá và duyệt đánh giá | Lưu kết quả, quản lý catalog, community |
 | Database | 26 bảng, migration, seed mẫu | |
 | AI Engine | Lipstick cho ảnh tĩnh | Phát hiện môi bị che, các loại trang điểm khác |
-| Docker | Frontend, backend, PostgreSQL | |
+| Docker | Frontend, backend, PostgreSQL, hộp thư giả Mailpit | |
 
 ## Chạy bằng Docker
 
-1. Sao chép `.env.example` thành `.env`, thay `replace-with-local-secret` ở **cả hai** dòng `POSTGRES_PASSWORD` và `DATABASE_URL` bằng cùng một mật khẩu.
+1. Sao chép `.env.example` thành `.env`, thay `replace-with-local-secret` ở **cả hai** dòng `POSTGRES_PASSWORD` và `DATABASE_URL` bằng cùng một mật khẩu. Đặt `JWT_ACCESS_SECRET` là chuỗi ngẫu nhiên ít nhất 32 ký tự. Muốn có tài khoản quản trị thì điền `ADMIN_EMAIL` và `ADMIN_PASSWORD`.
 2. Chạy `docker compose up --build`.
-3. Mở http://localhost:5173.
+3. Mở http://localhost:5173. Email hệ thống gửi (đặt lại mật khẩu) nằm ở http://localhost:8025, không đi ra ngoài.
 
 ## Phát triển
 
 Cần Node.js 24 và file `.env` như trên.
 
 ```bash
-docker compose up -d postgres
+docker compose up -d postgres mailpit
 npm install
 npm run db:setup       # tạo Prisma client, migration, seed
 npm run dev:backend    # http://localhost:3000/api/v1
@@ -35,7 +35,7 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 | Lệnh | Tác dụng |
 |---|---|
 | `npm test` | Test API, database và AI Engine. Tự xóa và tạo lại database có hậu tố `_test` |
-| `npm run e2e --workspace frontend` | Test giao diện trong Chrome, có camera giả lập. Dùng cổng 3100, 5273 và database có hậu tố `_e2e` |
+| `npm run e2e --workspace frontend` | Test giao diện trong Chrome, có camera giả lập. Cần `postgres` và `mailpit` đang chạy. Dùng cổng 3100, 5273 và database có hậu tố `_e2e` |
 | `npm run typecheck` | Kiểm tra kiểu backend và AI Engine, gồm cả seed và test |
 | `npm run build` | Build frontend và backend |
 | `npm run fetch-models --workspace ai-engine` | Tải model AI vào `frontend/public/mediapipe`. Tự chạy trước `dev:frontend` và `build` |

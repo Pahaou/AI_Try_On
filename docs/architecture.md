@@ -50,7 +50,9 @@ Các lớp giữ đúng yêu cầu Routes, Controllers, Services, Repositories, 
 
 - Access token JWT sống 15 phút, giữ trong bộ nhớ (Zustand), không ghi vào localStorage.
 - Refresh token là chuỗi ngẫu nhiên, nằm trong cookie `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth`, sống 30 ngày. Database chỉ lưu hash.
-- Mỗi lần refresh sẽ xoay token. Token đã thu hồi mà bị dùng lại thì thu hồi mọi phiên của người đó.
+- Mỗi lần refresh sẽ xoay token. Token cũ còn dùng được 10 giây, để tải lại trang giữa chừng không làm mất đăng nhập. Sau đó mà bị dùng lại thì đóng mọi phiên của người đó.
+- Mỗi yêu cầu đọc lại người dùng từ database, nên khóa tài khoản hay đổi quyền có hiệu lực ngay.
+- Cookie có cờ `Secure` khi `APP_URL` là https.
 - Mật khẩu băm bằng `scrypt` có sẵn trong Node, không cần thêm thư viện.
 
 `SameSite=Strict` đòi hỏi web và API cùng site. Nginx của frontend (và proxy của Vite khi phát triển) chuyển tiếp `/api` sang backend, nên trình duyệt chỉ thấy một origin và backend không bật CORS.
@@ -111,6 +113,7 @@ Thư mục chỉ được tạo khi có mã nguồn đầu tiên cần tới.
 |---|---|
 | `postgres` | Volume, healthcheck. Chỉ mở trên `127.0.0.1`, cổng mặc định 5433 |
 | `migrate` | Chạy migration và seed một lần rồi thoát |
+| `mailpit` | Hộp thư giả cho phát triển. Triển khai thật thì đặt `DOCKER_SMTP_URL` |
 | `backend` | Chờ `migrate` xong. Không mở cổng ra host |
 | `frontend` | Build tĩnh, Nginx phục vụ và chuyển tiếp `/api`. Cổng mặc định 5173 |
 
