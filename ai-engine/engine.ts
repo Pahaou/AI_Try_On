@@ -1,12 +1,18 @@
 import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import { assertUsable } from './face-detection/quality';
-import { applyLipstick } from './lipstick-tryon/lipstick';
+import { blushMask, BLUSH } from './blush-tryon/blush';
+import { eyeshadowMask, EYESHADOW } from './eyeshadow-tryon/eyeshadow';
+import { foundationMask, FOUNDATION } from './foundation-tryon/foundation';
+import { LIPSTICK } from './lipstick-tryon/lipstick';
 import { lipMask } from './segmentation/lips';
-import { TryOnError, type Point, type TryOnEngine } from './types';
+import { skinMask } from './segmentation/skin';
+import { TryOnError, type MakeupType, type Point, type TryOnEngine } from './types';
 import { estimateLighting } from './utils/lighting';
+import { applyPigment, type Pigment } from './utils/pigment';
 
 const MAX_SIDE = 1600;
 const CROP_SIDE = 640;
+const PIGMENTS: Record<MakeupType, Pigment> = { LIPSTICK, BLUSH, EYESHADOW, FOUNDATION };
 
 /** `assetsUrl` là nơi phục vụ kết quả của scripts/fetch-models.mjs, ví dụ "/mediapipe". */
 export async function createTryOnEngine(assetsUrl: string): Promise<TryOnEngine> {
@@ -66,16 +72,22 @@ export async function createTryOnEngine(assetsUrl: string): Promise<TryOnEngine>
       assertUsable(image, faces, facialTransformationMatrixes[0]?.data);
 
       const face = refine(source, scale, faces[0]);
+      const skin = skinMask(image, face);
       return {
         image,
-        lips: lipMask(face, image.width, image.height),
+        masks: {
+          LIPSTICK: lipMask(face, image.width, image.height),
+          BLUSH: blushMask(face, skin, image),
+          EYESHADOW: eyeshadowMask(face, skin, image),
+          FOUNDATION: foundationMask(face, skin, image)
+        },
         lighting: estimateLighting(image, face)
       };
     },
 
-    render({ image, lips, lighting }, layer) {
+    render({ image, masks, lighting }, layer) {
       const output = new ImageData(new Uint8ClampedArray(image.data), image.width, image.height);
-      applyLipstick(output.data, image.width, lips, lighting, layer);
+      applyPigment(output.data, image.width, masks[layer.type], lighting, layer, PIGMENTS[layer.type]);
       return output;
     },
 

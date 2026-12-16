@@ -14,12 +14,14 @@ const ring = (landmarks: Point[], lower: number[], upper: number[]) => [
   ...smoothArc(upper.map((index) => landmarks[index])).reverse()
 ];
 
+export const lipOutline = (landmarks: Point[]) => ring(landmarks, OUTER_LOWER, OUTER_UPPER);
+
 /** Mask môi đã trừ phần trong miệng, nên răng và lưỡi không bị tô. Landmark tính theo pixel. */
 export function lipMask(landmarks: Point[], imageWidth: number, imageHeight: number): Mask {
   const [left, right] = LIP_CORNERS.map((index) => landmarks[index]);
   const lipWidth = Math.hypot(right.x - left.x, right.y - left.y);
   return rasterize(
-    [ring(landmarks, OUTER_LOWER, OUTER_UPPER), ring(landmarks, INNER_LOWER, INNER_UPPER)],
+    [lipOutline(landmarks), ring(landmarks, INNER_LOWER, INNER_UPPER)],
     imageWidth,
     imageHeight,
     lipWidth / 100

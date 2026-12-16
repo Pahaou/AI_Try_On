@@ -2,12 +2,14 @@ export type Point = { x: number; y: number };
 
 export type ShadeFinish = 'MATTE' | 'SATIN' | 'GLOSS' | 'SHIMMER';
 
-export type LipstickLayer = {
-  type: 'LIPSTICK';
+export type MakeupType = 'LIPSTICK' | 'BLUSH' | 'EYESHADOW' | 'FOUNDATION';
+
+export type MakeupLayer = {
+  type: MakeupType;
   /** #RRGGBB, từ product_shades */
   hexColor: string;
   finish: ShadeFinish;
-  /** Độ che phủ của chất son, 0..1, từ product_shades */
+  /** Độ che phủ của sản phẩm, 0..1, từ product_shades */
   coverage: number;
   /** Cường độ người dùng chọn, 0..1 */
   intensity: number;
@@ -19,7 +21,7 @@ export type Mask = { x: number; y: number; width: number; height: number; alpha:
 /** Ánh sáng của ảnh so với ảnh chụp trung tính đủ sáng, trong OKLab. */
 export type Lighting = { gain: number; castA: number; castB: number };
 
-export type Analysis = { image: ImageData; lips: Mask; lighting: Lighting };
+export type Analysis = { image: ImageData; masks: Record<MakeupType, Mask>; lighting: Lighting };
 
 export type TryOnErrorCode =
   | 'FACE_NOT_FOUND'
@@ -44,6 +46,6 @@ export interface TryOnEngine {
   /** Nhận diện và chuẩn bị vùng trang điểm. Chạy một lần cho mỗi ảnh. Ném TryOnError khi ảnh không dùng được. */
   analyze(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement): Promise<Analysis>;
   /** Tô màu lên bản sao của ảnh. Gọi lại mỗi khi đổi màu hoặc cường độ. */
-  render(analysis: Analysis, layer: LipstickLayer): ImageData;
+  render(analysis: Analysis, layer: MakeupLayer): ImageData;
   dispose(): void;
 }

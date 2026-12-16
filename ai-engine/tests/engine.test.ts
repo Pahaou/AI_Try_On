@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { BLUSH, blushMask } from '../blush-tryon/blush';
+import { eyeshadowMask } from '../eyeshadow-tryon/eyeshadow';
 import { assertUsable, blurLevel, headAngles } from '../face-detection/quality';
-import { applyLipstick } from '../lipstick-tryon/lipstick';
+import { foundationMask } from '../foundation-tryon/foundation';
+import { LIPSTICK } from '../lipstick-tryon/lipstick';
 import { lipMask } from '../segmentation/lips';
 import { rasterize } from '../segmentation/mask';
-import type { LipstickLayer, Mask, Point } from '../types';
+import { skinMask } from '../segmentation/skin';
+import type { MakeupLayer, Mask, Point } from '../types';
 import { estimateLighting, NEUTRAL } from '../utils/lighting';
 import { hexToOklab, oklabToRgb, rgbToOklab } from '../utils/oklab';
+import { applyPigment } from '../utils/pigment';
+// Điểm MediaPipe nhận ra trên khuôn mặt vẽ của bộ test E2E, không phải người thật
+import drawnFace from './face-landmarks.json';
 
 const image = (width: number, height: number, color: (x: number, y: number) => number[]) => {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -19,7 +26,7 @@ const rect = (x0: number, y0: number, x1: number, y1: number): Point[] => [
   { x: x0, y: y1 }
 ];
 const at = (mask: Mask, x: number, y: number) => mask.alpha[(y - mask.y) * mask.width + (x - mask.x)] ?? 0;
-const layer = (changes: Partial<LipstickLayer> = {}): LipstickLayer => ({
+const layer = (changes: Partial<MakeupLayer> = {}): MakeupLayer => ({
   type: 'LIPSTICK',
   hexColor: '#A84F58',
   finish: 'SATIN',
@@ -82,9 +89,9 @@ describe('tô son', () => {
   // Môi có các vệt phản sáng mảnh, chiếm một phần tư diện tích
   const lips = image(60, 40, (x) => (x % 4 < 1 ? [190, 120, 115] : [165, 98, 95]));
   const mask = rasterize([rect(15, 12, 45, 28)], 60, 40, 1);
-  const render = (changes?: Partial<LipstickLayer>, lighting = NEUTRAL) => {
+  const render = (changes?: Partial<MakeupLayer>, lighting = NEUTRAL) => {
     const pixels = new Uint8ClampedArray(lips.data);
-    applyLipstick(pixels, 60, mask, lighting, layer(changes));
+    applyPigment(pixels, 60, mask, lighting, layer(changes), LIPSTICK);
     return pixels;
   };
   const labAt = (pixels: Uint8ClampedArray, x: number, y: number) => {
@@ -127,7 +134,7 @@ describe('tô son', () => {
     const relativeDepth = (base: number[]) => {
       const source = image(60, 40, (x) => (x % 4 < 1 ? base.map((c) => c * 0.6) : base).map(Math.round));
       const pixels = new Uint8ClampedArray(source.data);
-      applyLipstick(pixels, 60, mask, NEUTRAL, layer());
+      applyPigment(pixels, 60, mask, NEUTRAL, layer(), LIPSTICK);
       return labAt(pixels, 28, 20)[0] / labAt(pixels, 30, 20)[0];
     };
     expect(relativeDepth([80, 50, 45])).toBeCloseTo(relativeDepth([210, 140, 135]), 1);
@@ -137,7 +144,7 @@ describe('tô son', () => {
   it('đường tối giữa hai môi không làm cả môi sáng lên', () => {
     const source = image(60, 40, (_, y) => (y >= 18 && y < 21 ? [60, 25, 25] : [180, 110, 105]));
     const pixels = new Uint8ClampedArray(source.data);
-    applyLipstick(pixels, 60, mask, NEUTRAL, layer());
+    applyPigment(pixels, 60, mask, NEUTRAL, layer(), LIPSTICK);
     expect(labAt(pixels, 30, 25)[0]).toBeCloseTo(hexToOklab('#A84F58')[0], 2);
   });
 
@@ -145,7 +152,7 @@ describe('tô son', () => {
     const source = image(60, 40, (_, y) => (y < 21 ? [60, 35, 30] : [170, 115, 105]));
     const pixels = new Uint8ClampedArray(source.data);
     const shadowed = rasterize([rect(15, 10, 45, 30)], 60, 40, 1);
-    applyLipstick(pixels, 60, shadowed, NEUTRAL, layer());
+    applyPigment(pixels, 60, shadowed, NEUTRAL, layer(), LIPSTICK);
     expect(labAt(pixels, 30, 25)[0]).toBeCloseTo(hexToOklab('#A84F58')[0], 2);
     expect(labAt(pixels, 30, 15)[0]).toBeLessThan(0.35);
   });
@@ -153,6 +160,103 @@ describe('tô son', () => {
   it('ảnh tối cho màu son tối hơn', () => {
     const dim = labAt(render({}, { ...NEUTRAL, gain: 0.7 }), 30, 20);
     expect(dim[0]).toBeLessThan(labAt(render(), 30, 20)[0] - 0.1);
+  });
+});
+
+describe('vùng da, má, mắt và nền', () => {
+  const [WIDTH, HEIGHT] = [400, 500];
+  const SKIN = [205, 160, 135];
+  const face: Point[] = Array.from({ length: 478 }, (_, i) => ({ x: drawnFace[i * 2], y: drawnFace[i * 2 + 1] }));
+  const plain = image(WIDTH, HEIGHT, () => SKIN);
+  const alphaAt = (mask: Mask, { x, y }: Point) =>
+    x < mask.x || y < mask.y || x >= mask.x + mask.width || y >= mask.y + mask.height ? 0 : at(mask, x, y);
+  const middle = (a: number, b: number) => ({
+    x: Math.round((face[a].x + face[b].x) / 2),
+    y: Math.round((face[a].y + face[b].y) / 2)
+  });
+  const masks = (source: ImageData) => {
+    const skin = skinMask(source, face);
+    return {
+      skin,
+      blush: blushMask(face, skin, source),
+      eyeshadow: eyeshadowMask(face, skin, source),
+      foundation: foundationMask(face, skin, source)
+    };
+  };
+  const { blush, eyeshadow, foundation } = masks(plain);
+  const eyes = [middle(159, 145), middle(386, 374)];
+  const brows = [middle(52, 105), middle(282, 334)];
+  const lips = [middle(0, 13), middle(14, 17)];
+  const nose = face[1];
+  const cheeks = [face[205], face[425]];
+
+  it('kem nền phủ má, mũi và trán, chừa mắt, chân mày và môi', () => {
+    for (const point of [...cheeks, nose, face[10]]) expect(alphaAt(foundation, point)).toBeGreaterThan(0.95);
+    for (const point of [...eyes, ...lips]) expect(alphaAt(foundation, point)).toBe(0);
+    // Chân mày ở ảnh này chỉ dày 7 px nên viền mềm chạm tới giữa
+    for (const point of brows) expect(alphaAt(foundation, point)).toBeLessThan(0.15);
+  });
+
+  it('kem nền nhạt dần và hết hẳn trước khi ra ngoài khuôn mặt', () => {
+    const { x, y } = face[234];
+    const across = [2, 8, 14, 20].map((inside) => alphaAt(foundation, { x: x + inside, y }));
+    expect(across).toEqual([...across].sort((a, b) => a - b));
+    expect(alphaAt(foundation, { x: x - 2, y })).toBe(0);
+    expect(alphaAt(foundation, { x: face[152].x, y: face[152].y + 2 })).toBe(0);
+  });
+
+  it('má hồng nằm ở hai má, không lên mũi, mắt và môi', () => {
+    for (const [a, b] of [[117, 187], [346, 411]]) expect(alphaAt(blush, middle(a, b))).toBeGreaterThan(0.8);
+    for (const point of [nose, ...eyes, ...lips]) expect(alphaAt(blush, point)).toBe(0);
+  });
+
+  it('phấn mắt đậm ở mí, nhạt dần lên trên, không chạm mắt và chân mày', () => {
+    for (const [lid, brow, eye] of [[159, 52, eyes[0]], [386, 282, eyes[1]]] as const) {
+      const toward = (share: number) =>
+        alphaAt(eyeshadow, {
+          x: Math.round(face[lid].x + (face[brow].x - face[lid].x) * share),
+          y: Math.round(face[lid].y + (face[brow].y - face[lid].y) * share)
+        });
+      expect(toward(0.2)).toBeGreaterThan(0.8);
+      expect(toward(0.55)).toBeLessThan(toward(0.2));
+      expect(toward(0.7)).toBeLessThan(toward(0.55));
+      expect(alphaAt(eyeshadow, eye)).toBe(0);
+      expect(alphaAt(eyeshadow, { x: face[lid].x, y: face[lid].y + 1 })).toBe(0);
+    }
+    for (const point of brows) expect(alphaAt(eyeshadow, point)).toBe(0);
+  });
+
+  it('bỏ qua tóc mái và gọng kính, ở cả da sáng và da sẫm', () => {
+    const hairline = face[10].y + 15;
+    const frame = face[168].y;
+    for (const [skinColor, hairColor] of [[SKIN, [60, 40, 30]], [[95, 62, 48], [22, 18, 17]]]) {
+      const covered = masks(
+        image(WIDTH, HEIGHT, (_, y) =>
+          y < hairline ? hairColor : Math.abs(y - frame) < 4 ? [30, 60, 160] : skinColor
+        )
+      );
+      expect(alphaAt(covered.foundation, { x: face[10].x, y: hairline - 5 })).toBeLessThan(0.05);
+      expect(alphaAt(covered.foundation, { x: face[168].x, y: frame })).toBe(0);
+      expect(alphaAt(covered.foundation, face[205])).toBeGreaterThan(0.95);
+    }
+  });
+
+  it('giữ vùng da bóng và vùng da khuất sáng', () => {
+    const uneven = masks(image(WIDTH, HEIGHT, (x) => SKIN.map((c) => Math.round(c * (x < 200 ? 0.8 : 1.15)))));
+    for (const point of cheeks) expect(alphaAt(uneven.skin, point)).toBeGreaterThan(0.95);
+  });
+
+  it('má hồng đổi sắc da nhưng ít đổi độ sáng hơn lớp phủ đặc', () => {
+    const { x, y } = middle(117, 187);
+    const lightness = (body: number) => {
+      const pixels = new Uint8ClampedArray(plain.data);
+      applyPigment(pixels, WIDTH, blush, NEUTRAL, layer({ type: 'BLUSH', hexColor: '#A8404F' }), { ...BLUSH, body });
+      const offset = (y * WIDTH + x) * 4;
+      return rgbToOklab(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+    };
+    const [before, after, opaque] = [rgbToOklab(SKIN[0], SKIN[1], SKIN[2]), lightness(BLUSH.body), lightness(1)];
+    expect(after[1]).toBeGreaterThan(before[1] + 0.03);
+    expect(before[0] - after[0]).toBeLessThan((before[0] - opaque[0]) * 0.5);
   });
 });
 

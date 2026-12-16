@@ -1,9 +1,9 @@
-import type { Analysis, LipstickLayer, TryOnEngine } from '@beauty-tryon/ai-engine';
+import type { Analysis, MakeupLayer, TryOnEngine } from '@beauty-tryon/ai-engine';
 import { MoveHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { drawImageData } from './canvas';
 
-type Props = { engine: TryOnEngine; analysis: Analysis; layer: LipstickLayer; label: string };
+type Props = { engine: TryOnEngine; analysis: Analysis; layer: MakeupLayer; label: string };
 
 const TAG = 'pointer-events-none absolute top-3 bg-white px-2 py-1 text-sm';
 

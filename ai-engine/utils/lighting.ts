@@ -1,12 +1,8 @@
+import { EYES } from '../segmentation/eyes';
 import { rasterize } from '../segmentation/mask';
 import type { Lighting, Point } from '../types';
 import { median } from './median';
 import { rgbToOklab, type Lab } from './oklab';
-
-const EYES = [
-  { contour: [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246], iris: [469, 470, 471, 472] },
-  { contour: [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466], iris: [474, 475, 476, 477] }
-];
 
 // Trung vị trên ảnh studio sáng đều (docs/ai-engine.md). Bỏ qua lệch màu nhỏ hơn CAST_NOISE vì phép đo có nhiễu.
 const STUDIO_SCLERA = 0.67;

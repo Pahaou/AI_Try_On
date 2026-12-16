@@ -1,6 +1,6 @@
 // Chạy trong Chrome, được điều khiển bởi run.mjs.
 import { createTryOnEngine } from '../index';
-import type { Analysis, LipstickLayer, Mask } from '../types';
+import type { Analysis, MakeupLayer, MakeupType, Mask } from '../types';
 import { median } from '../utils/median';
 import { rgbToOklab } from '../utils/oklab';
 
@@ -10,7 +10,18 @@ const IGNORE = 255;
 const isLip = (label: number) => label === 10 || label === 11;
 const isSkin = (label: number) => label === 1 || label === 2;
 
-const LAYER: LipstickLayer = { type: 'LIPSTICK', hexColor: '#A84F58', finish: 'SATIN', coverage: 1, intensity: 1 };
+/** Nhóm nhãn mà má hồng, phấn mắt và kem nền không được lem lên */
+const FORBIDDEN: Record<string, number[]> = {
+  eyes: [3, 4],
+  brows: [5, 6],
+  mouth: [9, 10, 11],
+  hair: [13, 14],
+  objects: [15, 16, 17, 18],
+  background: [0]
+};
+const OTHER_TYPES = ['BLUSH', 'EYESHADOW', 'FOUNDATION'] as const;
+
+const LAYER: MakeupLayer = { type: 'LIPSTICK', hexColor: '#A84F58', finish: 'SATIN', coverage: 1, intensity: 1 };
 
 const engine = await createTryOnEngine('/mediapipe');
 
@@ -41,7 +52,7 @@ function textureCorrelation(before: ImageData, after: ImageData, mask: Mask) {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) sum += lightness(image, x + dx, y + dy);
     return lightness(image, x, y) - sum / 25;
   };
-  // Chỉ lấy cửa sổ nằm trọn trong môi, vì tương phản ở mép môi đương nhiên đổi khi tô màu
+  // Chỉ lấy cửa sổ nằm trọn trong vùng tô, vì tương phản ở mép đương nhiên đổi khi tô màu
   const inside = (x: number, y: number) => {
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (alphaAt(mask, x + dx, y + dy) < 0.99) return false;
     return true;
@@ -75,13 +86,44 @@ async function analyze(url: string) {
   }
 }
 
-function outsideChanges({ image, lips }: Analysis, output: ImageData) {
+function outsideChanges({ image, masks }: Analysis, output: ImageData, type: MakeupType = 'LIPSTICK') {
   let changed = 0;
   for (let i = 0; i < image.width * image.height; i++) {
-    if (alphaAt(lips, i % image.width, Math.floor(i / image.width)) > 0) continue;
+    if (alphaAt(masks[type], i % image.width, Math.floor(i / image.width)) > 0) continue;
     if ([0, 1, 2, 3].some((channel) => image.data[i * 4 + channel] !== output.data[i * 4 + channel])) changed++;
   }
   return changed;
+}
+
+/** Phần mask rơi vào từng nhóm nhãn cấm, và phần da mặt (nhãn da và mũi) được phủ. */
+function coverage(mask: Mask, labels: ImageData) {
+  const weights = new Float64Array(256);
+  const counts = new Float64Array(256);
+  for (let i = 0; i < labels.width * labels.height; i++) {
+    const label = labels.data[i * 4];
+    weights[label] += alphaAt(mask, i % labels.width, Math.floor(i / labels.width));
+    counts[label]++;
+  }
+  const total = weights.reduce((sum, value) => sum + value, 0) - weights[IGNORE];
+  const spill = Object.fromEntries(
+    Object.entries(FORBIDDEN).map(([group, ids]) => [group, ids.reduce((sum, id) => sum + weights[id], 0) / total])
+  );
+  return {
+    ...spill,
+    total: Object.values(spill).reduce((sum, value) => sum + value, 0),
+    skinCovered: (weights[1] + weights[2]) / (counts[1] + counts[2])
+  };
+}
+
+function renderOthers(analysis: Analysis) {
+  return Object.fromEntries(
+    OTHER_TYPES.map((type) => {
+      const start = performance.now();
+      const output = engine.render(analysis, { ...LAYER, type });
+      const milliseconds = performance.now() - start;
+      return [type, { milliseconds, outsideChanges: outsideChanges(analysis, output, type), ...textureCorrelation(analysis.image, output, analysis.masks[type]) }];
+    })
+  );
 }
 
 async function synthetic(name: string) {
@@ -102,7 +144,7 @@ async function synthetic(name: string) {
     const y = Math.floor(i / labels.width);
     if (isSkin(label)) skin.push(lightness(analysis.image, x, y));
     if (label === IGNORE) continue;
-    const inside = alphaAt(analysis.lips, x, y) > 0.5;
+    const inside = alphaAt(analysis.masks.LIPSTICK, x, y) > 0.5;
     both += +(inside && isLip(label));
     either += +(inside || isLip(label));
     painted += +inside;
@@ -116,9 +158,11 @@ async function synthetic(name: string) {
     recall: both / lipPixels,
     mouthLeak: inMouth / painted,
     skinLightness: median(skin),
-    ...textureCorrelation(analysis.image, output, analysis.lips),
+    ...textureCorrelation(analysis.image, output, analysis.masks.LIPSTICK),
     outsideChanges: outsideChanges(analysis, output),
     gain: analysis.lighting.gain,
+    coverage: Object.fromEntries(OTHER_TYPES.map((type) => [type, coverage(analysis.masks[type], labels)])),
+    others: renderOthers(analysis),
     milliseconds
   };
 }
@@ -129,15 +173,16 @@ async function photo(name: string) {
   const { analysis, output, milliseconds } = result;
   return {
     name,
-    ...textureCorrelation(analysis.image, output, analysis.lips),
+    ...textureCorrelation(analysis.image, output, analysis.masks.LIPSTICK),
     outsideChanges: outsideChanges(analysis, output),
     lighting: analysis.lighting,
+    others: renderOthers(analysis),
     milliseconds
   };
 }
 
-/** Ảnh ghép để xem bằng mắt: mỗi hàng gồm ảnh gốc rồi từng lớp son, cắt quanh môi hoặc lấy cả mặt. */
-async function sheet(urls: string[], layers: LipstickLayer[], zoom: number, cell: number) {
+/** Ảnh ghép để xem bằng mắt: mỗi hàng gồm ảnh gốc rồi từng màu, cắt quanh vùng tô của màu đầu tiên. */
+async function sheet(urls: string[], layers: MakeupLayer[], zoom: number, cell: number) {
   const canvas = document.createElement('canvas');
   canvas.width = cell * (layers.length + 1);
   canvas.height = cell * urls.length;
@@ -153,10 +198,12 @@ async function sheet(urls: string[], layers: LipstickLayer[], zoom: number, cell
       context.fillText(String((error as { code?: string }).code), cell + 10, row * cell + 20);
       continue;
     }
-    const { lips, image } = analysis;
-    const size = lips.width * zoom;
-    const left = lips.x + lips.width / 2 - size / 2;
-    const top = lips.y + lips.height / 2 - size * (zoom > 2 ? 0.7 : 0.5);
+    const { image, masks } = analysis;
+    const area = masks[layers[0].type];
+    const size = Math.max(area.width, area.height) * zoom;
+    const left = area.x + area.width / 2 - size / 2;
+    // Cắt rộng quanh môi thì dời lên để thấy cả mặt
+    const top = area.y + area.height / 2 - size * (zoom > 2 ? 0.7 : 0.5);
     for (const [column, output] of [image, ...layers.map((layer) => engine.render(analysis, layer))].entries()) {
       const frame = new OffscreenCanvas(image.width, image.height);
       frame.getContext('2d')!.putImageData(output, 0, 0);

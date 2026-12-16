@@ -21,6 +21,34 @@ export function smoothArc(points: Point[], steps = 6): Point[] {
   return result;
 }
 
+/** Như smoothArc nhưng khép kín. */
+export function smoothRing(points: Point[], steps = 6): Point[] {
+  const n = points.length;
+  // Thêm điểm ở hai đầu để chỗ nối cũng cong đều, rồi bỏ phần thừa
+  const arc = smoothArc([points[n - 1], ...points, points[0], points[1]], steps);
+  return arc.slice(steps, steps * (n + 1));
+}
+
+/** Nhân mask với các mask khác; ngoài vùng của chúng là 0. */
+export function intersect(mask: Mask, other: Mask): Mask {
+  return combine(mask, other, (alpha, value) => alpha * value);
+}
+
+/** Bỏ khỏi mask phần nằm trong mask kia. */
+export function subtract(mask: Mask, other: Mask): Mask {
+  return combine(mask, other, (alpha, value) => alpha * (1 - value));
+}
+
+function combine(mask: Mask, other: Mask, blend: (alpha: number, value: number) => number): Mask {
+  const alpha = mask.alpha.map((value, i) => {
+    const x = mask.x + (i % mask.width) - other.x;
+    const y = mask.y + Math.floor(i / mask.width) - other.y;
+    const inside = x >= 0 && y >= 0 && x < other.width && y < other.height;
+    return blend(value, inside ? other.alpha[y * other.width + x] : 0);
+  });
+  return { ...mask, alpha };
+}
+
 /** Tô các đa giác theo luật chẵn lẻ (đa giác nằm trong thành lỗ), khử răng cưa rồi làm mềm viền. */
 export function rasterize(polygons: Point[][], imageWidth: number, imageHeight: number, feather: number): Mask {
   const points = polygons.flat();
@@ -61,15 +89,19 @@ export function rasterize(polygons: Point[][], imageWidth: number, imageHeight: 
   return { x, y, width, height, alpha };
 }
 
+/** Trung bình trượt, nên thời gian không phụ thuộc bán kính. */
 function blurLines(data: Float32Array, length: number, lines: number, step: number, lineStep: number, radius: number) {
   const line = new Float32Array(length);
   for (let n = 0; n < lines; n++) {
     const start = n * lineStep;
     for (let i = 0; i < length; i++) line[i] = data[start + i * step];
+    let sum = 0;
+    for (let i = 0; i < Math.min(radius, length); i++) sum += line[i];
     for (let i = 0; i < length; i++) {
-      let sum = 0;
-      for (let k = Math.max(0, i - radius); k <= Math.min(length - 1, i + radius); k++) sum += line[k];
-      data[start + i * step] = sum / (2 * radius + 1);
+      if (i + radius < length) sum += line[i + radius];
+      if (i > radius) sum -= line[i - radius - 1];
+      // Sai số cộng dồn có thể để lại số rất nhỏ ở chỗ đáng lẽ bằng 0
+      data[start + i * step] = sum < 1e-6 ? 0 : sum / (2 * radius + 1);
     }
   }
 }

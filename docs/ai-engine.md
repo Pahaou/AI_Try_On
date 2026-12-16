@@ -6,9 +6,9 @@ Package TypeScript chạy trong trình duyệt, không biết gì về React, AP
 
 | Phần | Trạng thái |
 |---|---|
-| Lipstick trên ảnh tĩnh | Đã đo trên ảnh thật, chờ duyệt chất lượng |
-| Phát hiện môi bị che (tay, khẩu trang, tóc) | Chưa có, xem "Giới hạn đã biết" |
-| Camera, giao diện | Sau khi duyệt chất lượng |
+| Lipstick, ảnh tải lên và camera | Đã duyệt chất lượng, có trên website |
+| Blush, Eyeshadow, Foundation | Đã duyệt chất lượng ngày 2026-12-17, chưa có trên website |
+| Phát hiện vùng bị che (tay, khẩu trang, tóc, kính) | Chưa có, xem "Giới hạn đã biết" |
 
 ## Interface
 
@@ -18,16 +18,19 @@ Package TypeScript chạy trong trình duyệt, không biết gì về React, AP
 const engine = await createTryOnEngine('/mediapipe');   // ném MODEL_LOAD_FAILED
 const analysis = await engine.analyze(imageBitmap);     // ném TryOnError
 const result = engine.render(analysis, {
-  type: 'LIPSTICK', hexColor, finish, coverage,         // từ product_shades
+  type,                                                 // LIPSTICK, BLUSH, EYESHADOW, FOUNDATION
+  hexColor, finish, coverage,                           // từ product_shades
   intensity                                             // từ thanh trượt, 0..1
 });
 ```
 
-`analyze` chậm và chạy một lần mỗi ảnh. `render` nhanh và chạy mỗi khi đổi màu hoặc cường độ. Banuba hoặc Perfect Corp sau này là một lớp khác cùng cài đặt `TryOnEngine`.
+`analyze` chậm, chạy một lần mỗi ảnh và tạo mask cho cả bốn loại. `render` nhanh và chạy mỗi khi đổi màu hoặc cường độ. Banuba hoặc Perfect Corp sau này là một lớp khác cùng cài đặt `TryOnEngine`.
 
 `npm run fetch-models --workspace ai-engine` tải model (có kiểm tra checksum) và chép WASM vào `frontend/public/mediapipe`. Thư mục này không nằm trong Git.
 
-## Quy trình Lipstick
+## Quy trình
+
+Các loại dùng chung mọi bước, chỉ khác mask (bước 5) và thông số bám màu (bước 6, 7). Dưới đây là Lipstick.
 
 1. **Chuẩn hóa.** Thu cạnh dài về tối đa 1600 px.
 2. **Nhận diện.** MediaPipe Face Landmarker trả 478 điểm và ma trận tư thế.
@@ -41,19 +44,23 @@ const result = engine.render(analysis, {
 7. **Chất son.** Lì giảm phản sáng đã có trên môi, bóng thì tăng. Không vẽ thêm điểm sáng giả.
 8. **Ghép.** Chỉ ghi pixel trong mask. Mọi pixel khác giữ nguyên byte gốc.
 
-Vùng môi chỉ vài chục nghìn pixel nên tính trên CPU bằng Canvas `ImageData` là đủ, và kiểm thử được bằng Node. Foundation phủ cả mặt có thể cần WebGL; quyết định khi có số đo.
+Tính trên CPU bằng Canvas `ImageData`, nên kiểm thử được bằng Node. Foundation phủ cả mặt vẫn chỉ mất khoảng 33 ms (p95, ảnh lớn), nên không cần WebGL trên máy tính. Điện thoại chưa đo.
 
 ### Ánh sáng và màu da
 
 Không suy ra độ sáng của ảnh từ độ sáng của da. Cách đó coi da sẫm là ảnh thiếu sáng và làm sai màu son trên người da sẫm. Độ sáng và sắc lệch được ước lượng từ lòng trắng mắt; không thấy đủ lòng trắng (nhắm mắt, đeo kính râm) thì coi là ánh sáng trung tính.
 
-## Các loại tiếp theo
+## Blush, Eyeshadow, Foundation
 
-| Loại | Vùng | Điểm khó |
+| Loại | Mask | Cách bám màu |
 |---|---|---|
-| Blush | Má theo landmark, viền mềm rộng | Không tràn lên mũi, tóc, quầng mắt |
-| Eyeshadow | Giữa mí mắt và chân mày | Mắt nhắm, mí lót, kính; hiệu ứng nhũ |
-| Foundation | Lớp da mặt trừ mắt, môi, chân mày | Giữ lỗ chân lông, viền hàm và tóc; dễ bị hiểu là làm trắng da |
+| Blush | Hai má, kéo về phía thái dương, viền mềm 5% bề ngang mặt | Đổi sắc da, chỉ áp 35% thay đổi độ sáng vì má hồng là chất trong |
+| Eyeshadow | Từ mí trên lên 80% khoảng cách tới chân mày, đậm ở mí và nhạt dần lên trên, trừ mắt và chân mày | Nhũ làm mạnh phần phản sáng có sẵn |
+| Foundation | Cả khuôn mặt trừ mắt, chân mày và môi, nhạt dần về 0 ở viền mặt | Thay màu nền của da; nếp, lỗ chân lông và bóng đổ giữ theo tỷ lệ |
+
+Cả ba mask được nhân với **mask da**. Màu da mẫu lấy từ hai má và sống mũi của chính người trong ảnh. Pixel khác màu đó quá nhiều (tóc, râu, gọng kính) bị loại. Da bóng hoặc có hai nguồn sáng thì khoảng chấp nhận tự nới ra.
+
+Foundation không phải bộ lọc làm trắng: kết quả là màu của đúng mã nền đang chọn, kể cả khi mã đó tối hơn da. Chọn mã sáng hơn da nhiều thì mặt sẽ lệch màu với cổ, như ngoài đời.
 
 ## Mã lỗi
 
@@ -71,6 +78,8 @@ Có lỗi thì không có ảnh kết quả. Không có nhánh nào trả ảnh 
 
 ## Kết quả đo
 
+### Lipstick
+
 Đo ngày 2026-12-16 bằng `npm run evaluate --workspace ai-engine` trong Chrome. Số liệu và ảnh ghép nằm ở `ai-engine/evaluation/data/report` (chỉ trên máy phát triển).
 
 | Chỉ số | Mục tiêu | Kết quả |
@@ -86,6 +95,23 @@ Có lỗi thì không có ảnh kết quả. Không có nhánh nào trả ảnh 
 
 "Da tối" ở bộ synthetic được xếp theo độ sáng của da trong ảnh, nên gồm cả người da sẫm lẫn cảnh thiếu sáng.
 
+### Blush, Eyeshadow, Foundation
+
+Đo ngày 2026-12-17 trên 12 ảnh NASA và 60 ảnh Face Synthetics qua được bước kiểm tra ảnh. "Lem" là phần mask nằm trên pixel không được gán nhãn da, tính theo trọng số của mask.
+
+| Chỉ số | Blush | Eyeshadow | Foundation |
+|---|---|---|---|
+| Pixel ngoài mask khác ảnh gốc | **0** | **0** | **0** |
+| Lem, trung vị | 0% | 1,9% | 5,6% |
+| Lem, p90 | 3% | 13% | 17,8% |
+| Lem nhiều nhất vào | Tóc, kính | Chân mày | Tóc |
+| Giữ texture trên ảnh NASA, thấp nhất | 1,00 | Vùng quá nhỏ để đo | 0,99 |
+| Thời gian tô ảnh lớn, p95 | 10 ms | 5 ms | 33 ms |
+
+Foundation phủ 70% vùng da được gán nhãn (trung vị). Phần còn lại chủ yếu là viền mặt, được làm nhạt có chủ đích.
+
+Hai ảnh có eyeshadow lem trên 85% đều đeo kính, nên nhãn ở vùng mắt là "kính" chứ không phải da. Trên ảnh ghép, màu phủ lên mí phía sau tròng kính.
+
 ### Cơ sở của các ngưỡng
 
 | Ngưỡng | Giá trị | Lý do |
@@ -98,7 +124,7 @@ Có lỗi thì không có ảnh kết quả. Không có nhánh nào trả ảnh 
 
 ### OpenCV
 
-Đã thử tinh chỉnh viền môi bằng GrabCut: kém hơn ở 33/55 ảnh, tốt hơn ở 5, và cắt mất khóe môi trên ảnh thật. Nó thêm khoảng 2,5 MB tải về sau nén. Hiện chưa đưa OpenCV vào; sẽ xét lại nếu Blush, Eyeshadow hoặc Foundation cần.
+Đã thử tinh chỉnh viền môi bằng GrabCut: kém hơn ở 33/55 ảnh, tốt hơn ở 5, và cắt mất khóe môi trên ảnh thật. Nó thêm khoảng 2,5 MB tải về sau nén. Blush, Eyeshadow và Foundation cũng không cần tới, nên OpenCV không được đưa vào.
 
 ### Giới hạn đã biết
 
@@ -106,7 +132,13 @@ Có lỗi thì không có ảnh kết quả. Không có nhánh nào trả ảnh 
 - **Môi rất mỏng:** viền có thể rộng hơn môi thật một chút.
 - **Miệng há rất to:** có thể lem nhẹ vào răng hoặc khoang miệng.
 - **Độ sáng lòng trắng mắt** dao động khoảng 15% giữa các ảnh studio, nên độ sáng của son cũng lệch theo.
-- **Màu sản phẩm thật:** chưa kiểm chứng. Cần ảnh swatch của son thật.
+- **Tóc mái vàng, cam hoặc nâu sáng** gần màu da bị ám màu kem nền. Mask da chỉ dựa vào màu nên không tách được.
+- **Mặt có hai nguồn sáng khác màu, hoặc rất tối:** kem nền có thể phủ không đều, vì vùng da lệch màu bị coi là không phải da. Thấy rõ ở 1/12 ảnh NASA khi chọn mã nền sáng hơn da nhiều.
+- **Kính, tóc hoặc tay che mặt:** phấn mắt và kem nền có thể bị tô lên vật che nếu màu của nó gần màu da.
+- **Phấn mắt trên mắt mí lót hoặc nhắm:** chưa đo riêng.
+- **Nhũ:** chỉ làm mạnh phần phản sáng có sẵn, không mô phỏng hạt nhũ.
+- **Kem nền không dùng để chọn tông chính xác:** độ sáng phụ thuộc ước lượng ánh sáng ở trên, và cổ, tai không được tô.
+- **Màu sản phẩm thật:** chưa kiểm chứng. Cần ảnh swatch của sản phẩm thật.
 - Chưa đo trên điện thoại, Safari, Firefox hay ảnh selfie đời thường.
 
 ## Bộ ảnh đánh giá

@@ -1,4 +1,4 @@
-import type { LipstickLayer } from '@beauty-tryon/ai-engine';
+import type { MakeupLayer } from '@beauty-tryon/ai-engine';
 import { Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ShadePicker } from '../../components/ShadePicker';
@@ -15,7 +15,7 @@ export function Studio({ products, product, shade, onSelect }: Props) {
   const { stage } = tryOn;
   const [intensity, setIntensity] = useState(80);
   const [downloadFailed, setDownloadFailed] = useState(false);
-  const layer = useMemo<LipstickLayer>(
+  const layer = useMemo<MakeupLayer>(
     () => ({
       type: 'LIPSTICK',
       hexColor: shade.hexColor,

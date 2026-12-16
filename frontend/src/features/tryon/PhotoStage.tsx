@@ -1,4 +1,4 @@
-import type { LipstickLayer } from '@beauty-tryon/ai-engine';
+import type { MakeupLayer } from '@beauty-tryon/ai-engine';
 import { Camera, ImageUp, RotateCcw } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { CameraView } from './CameraView';
@@ -7,7 +7,7 @@ import { CompareView } from './CompareView';
 import { ERROR_MESSAGES } from './messages';
 import type { useTryOn } from './useTryOn';
 
-type Props = { tryOn: ReturnType<typeof useTryOn>; layer: LipstickLayer; shadeName: string };
+type Props = { tryOn: ReturnType<typeof useTryOn>; layer: MakeupLayer; shadeName: string };
 
 /** Khung ảnh: chọn nguồn, camera, đang xử lý, lỗi, và so sánh trước/sau. */
 export function PhotoStage({ tryOn, layer, shadeName }: Props) {
