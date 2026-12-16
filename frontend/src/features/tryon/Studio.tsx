@@ -1,11 +1,11 @@
 import type { LipstickLayer } from '@beauty-tryon/ai-engine';
 import { Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ShadePicker } from '../../components/ShadePicker';
 import type { Product, Shade } from '../../types/catalog';
 import { formatPrice } from '../../utils/format';
 import { downloadJpeg } from './canvas';
 import { PhotoStage } from './PhotoStage';
-import { ShadePicker } from './ShadePicker';
 import { useTryOn } from './useTryOn';
 
 type Props = { products: Product[]; product: Product; shade: Shade; onSelect: (shade: Shade) => void };

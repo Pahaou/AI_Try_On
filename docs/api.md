@@ -43,11 +43,11 @@ Cột Quyền: K là khách, U là USER, A là ADMIN.
 
 | Endpoint | Quyền | Ghi chú |
 |---|---|---|
-| `GET /products` | K | `q, categoryId, brandId, tryOnType, featured, sort=newest\|price_asc\|price_desc` |
-| `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn, điểm đánh giá |
+| `GET /products` | K | `q, categoryId, brandId, tryOnType, featured, sort=newest\|price_asc\|price_desc`. `q` tìm trong tên, thương hiệu và danh mục, không phân biệt dấu. `categoryId` gồm cả danh mục con |
+| `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn. Mỗi SKU có `price` đã tính và `inStock`, không có số tồn kho. Điểm đánh giá thêm ở Giai đoạn 4 |
 | `GET /products/:id/shades` | K | `[{id, code, name, hexColor, finish, coverage}]` |
 | `GET /products/:id/reviews` | K | Chỉ đánh giá đã duyệt |
-| `GET /categories`, `GET /brands` | K | |
+| `GET /categories`, `GET /brands` | K | Chỉ trả mục đang có sản phẩm bán |
 
 Ảnh trả về dạng `url`, không trả `storageKey`. Không trả `deletedAt` hay trạng thái nội bộ.
 

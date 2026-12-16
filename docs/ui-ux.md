@@ -14,8 +14,9 @@ Mỹ phẩm Hàn Quốc hiện đại: tối giản, thanh lịch, tự nhiên. 
 | `brown` | `#322925` | Chữ, thanh thông báo |
 
 - Các giá trị trên lấy từ giao diện hiện có, trừ `pink` là đề xuất mới. Khi triển khai đưa hết vào Tailwind theme.
-- Tiêu đề Playfair Display, nội dung DM Sans, tự host thay vì tải từ Google. DM Sans không có bộ chữ tiếng Việt nên các chữ như "ả", "ề" bị thay bằng font khác; cần chọn font nội dung khác ở Giai đoạn 3.
-- Cỡ chữ nội dung tối thiểu 14 px. Giao diện hiện có nhiều chỗ 8 đến 12 px, cần tăng.
+- Tiêu đề Playfair Display, nội dung Be Vietnam Pro, cả hai có đủ dấu tiếng Việt và được tự host.
+- Sản phẩm chưa có ảnh thì hiện các dải màu thật của nó, không dùng ảnh minh họa.
+- Cỡ chữ nội dung tối thiểu 14 px.
 - Icon dùng `lucide-react`, không dùng emoji.
 - Góc vuông hoặc bo tối đa 4 px. Không dùng gradient trang trí.
 - Chuyển động 150 đến 250 ms, chỉ với opacity và transform, tắt khi `prefers-reduced-motion`.
@@ -28,7 +29,7 @@ Chỉ học cấu trúc, không dùng logo, ảnh hay nội dung.
 |---|---|
 | Menu theo vùng: Nền, Môi, Mắt | Giữ cách chia này |
 | Trang chủ: hero, sản phẩm, banner, Beauty Tips, footer | Giữ, thêm khu vực Try-On ngay sau hero |
-| Trang chi tiết có tab mô tả, thành phần, hướng dẫn | Giữ |
+| Trang chi tiết có tab mô tả, thành phần, hướng dẫn | Giữ ba phần, hiện thẳng trên trang vì nội dung ngắn |
 | Thẻ sản phẩm không hiện bảng màu | Hiện chấm màu và nút thử |
 | Màu hiển thị dạng nút chữ | Dùng ô màu kèm tên |
 | Bộ lọc chỉ theo loại sản phẩm | Thêm thương hiệu và "có thể thử ảo" |

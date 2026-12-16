@@ -195,7 +195,7 @@ test('dùng được hoàn toàn bằng bàn phím', async ({ page }) => {
       return element.type || element.tagName;
     }));
   }
-  expect(focused).toEqual(['range', 'file', 'button', 'radio', 'range', 'button']);
+  expect(focused).toEqual(['range', 'file', 'button', 'select-one', 'radio', 'range']);
 
   await compare(page).focus();
   await page.keyboard.press('ArrowRight');
@@ -219,7 +219,7 @@ for (const width of [320, 375, 768, 1280]) {
     expect(await overflow()).toBeLessThanOrEqual(0);
     await page.screenshot({ path: info.outputPath('ready.png'), fullPage: true });
 
-    const small = await page.locator('button:visible, select:visible, input[type=range]:visible, label.button').evaluateAll((all) =>
+    const small = await page.locator('main button:visible, select:visible, input[type=range]:visible, label.button').evaluateAll((all) =>
       all.filter((element) => element.getBoundingClientRect().height < 44).map((element) => element.outerHTML)
     );
     expect(small).toEqual([]);

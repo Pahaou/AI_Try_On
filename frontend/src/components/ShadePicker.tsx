@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import type { Shade } from '../../types/catalog';
+import type { Shade } from '../types/catalog';
 
 const FINISH_LABELS: Record<Shade['finish'], string> = { MATTE: 'lì', SATIN: 'satin', GLOSS: 'bóng', SHIMMER: 'nhũ' };
 
@@ -9,7 +9,7 @@ export function ShadePicker({ shades, selected, onSelect }: Props) {
   return (
     <fieldset className="min-w-0">
       <legend className="mb-3 text-sm">
-        Màu son: <strong className="font-semibold">{selected.name}</strong>, chất son {FINISH_LABELS[selected.finish]}
+        Màu: <strong className="font-semibold">{selected.name}</strong>, hiệu ứng {FINISH_LABELS[selected.finish]}
       </legend>
       {/* Mobile cuộn ngang, desktop xuống hàng. Phần đệm để viền chọn không bị cắt. */}
       <div className="-m-2 flex gap-4 overflow-x-auto p-2 lg:flex-wrap">

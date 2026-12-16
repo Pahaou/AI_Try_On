@@ -1,5 +1,8 @@
 import type { ShadeFinish } from '@beauty-tryon/ai-engine';
 
+/** Danh mục hoặc thương hiệu. */
+export type Named = { id: string; name: string; slug: string };
+
 export type Shade = {
   id: string;
   code: string;
@@ -12,8 +15,27 @@ export type Shade = {
 export type Product = {
   id: string;
   name: string;
+  slug: string;
   description: string;
   price: string;
-  brand: { name: string };
+  tryOnType: 'LIPSTICK' | 'BLUSH' | 'EYESHADOW' | 'FOUNDATION' | null;
+  category: Named;
+  brand: Named;
   shades: Shade[];
+  images: { id: string; shadeId: string | null; url: string }[];
 };
+
+export type ProductDetail = Product & {
+  usageInstructions: string | null;
+  ingredients: { id: string; name: string }[];
+  variants: {
+    id: string;
+    shadeId: string | null;
+    sku: string;
+    sizeLabel: string | null;
+    price: string;
+    inStock: boolean;
+  }[];
+};
+
+export type ProductList = { items: Product[]; page: number; limit: number; total: number };

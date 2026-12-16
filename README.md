@@ -4,11 +4,11 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 ## Trạng thái
 
-Đã xong Giai đoạn 1 (nền tảng). Đang làm Giai đoạn 2 (Lipstick Try-On).
+Đã có nền tảng, thử son ảo, catalog và trang chủ (Giai đoạn 1 đến 3). Còn lại ở [roadmap](tasks/todo.md).
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ, trang thử son bằng ảnh tải lên hoặc ảnh chụp từ camera | Các trang còn lại, đăng nhập |
+| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử son bằng ảnh tải lên hoặc ảnh chụp từ camera | Đăng nhập, hồ sơ, admin, cộng đồng |
 | Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử | Auth, lưu kết quả, admin, community |
 | Database | 26 bảng, migration, seed mẫu | |
 | AI Engine | Lipstick cho ảnh tĩnh | Phát hiện môi bị che, các loại trang điểm khác |
@@ -35,7 +35,7 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 | Lệnh | Tác dụng |
 |---|---|
 | `npm test` | Test API, database và AI Engine. Tự xóa và tạo lại database có hậu tố `_test` |
-| `npm run e2e --workspace frontend` | Test trang thử son trong Chrome với camera giả lập. Dùng cổng 3100, 5273 và database có hậu tố `_e2e` |
+| `npm run e2e --workspace frontend` | Test giao diện trong Chrome, có camera giả lập. Dùng cổng 3100, 5273 và database có hậu tố `_e2e` |
 | `npm run typecheck` | Kiểm tra kiểu backend và AI Engine, gồm cả seed và test |
 | `npm run build` | Build frontend và backend |
 | `npm run fetch-models --workspace ai-engine` | Tải model AI vào `frontend/public/mediapipe`. Tự chạy trước `dev:frontend` và `build` |

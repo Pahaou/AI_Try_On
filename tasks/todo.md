@@ -39,18 +39,18 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 ## Giai đoạn 3: Catalog và trang chủ
 
-- [ ] Design token, layout, component dùng chung.
-- [ ] Thay DM Sans bằng font có đủ dấu tiếng Việt, tự host font thay vì tải từ Google.
-- [ ] Sửa trang chủ hiện có: thiếu CSS lưới sản phẩm, ô tìm kiếm chỉ lọc 12 sản phẩm đầu, nút yêu thích và giỏ hàng chưa có tác dụng.
-- [ ] Danh sách: tìm không dấu, lọc, sắp xếp, phân trang qua API.
-- [ ] Trang chi tiết: ảnh, bảng màu, SKU, thành phần, hướng dẫn.
-- [ ] Trang chủ đầy đủ các khu vực.
+- [x] Design token, layout, component dùng chung.
+- [x] Thay DM Sans bằng Be Vietnam Pro, tự host font thay vì tải từ Google.
+- [x] Sửa trang chủ: lưới sản phẩm, tìm kiếm chuyển sang trang danh sách, bỏ nút yêu thích và giỏ hàng tới khi có chức năng.
+- [x] Danh sách: tìm không dấu, lọc, sắp xếp, phân trang qua API.
+- [x] Trang chi tiết: ảnh, bảng màu, SKU, thành phần, hướng dẫn.
+- [x] Trang chủ: hero, giới thiệu thử ảo, danh mục, nổi bật, mới nhất, footer. Beauty Tips chuyển sang Giai đoạn 6, vì trước đó chưa có cách tạo bài viết.
 
 ## Giai đoạn 4: Tài khoản
 
 - [ ] Đăng ký, đăng nhập, refresh, đăng xuất, phân quyền; admin đầu tiên từ biến môi trường.
 - [ ] Quên và đặt lại mật khẩu.
-- [ ] Hồ sơ, yêu thích, đánh giá.
+- [ ] Hồ sơ, yêu thích, đánh giá; hiện điểm và đánh giá ở trang chi tiết.
 
 ## Giai đoạn 5: Lưu kết quả
 
@@ -62,7 +62,7 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 ## Giai đoạn 6: Admin
 
 - [ ] Quản lý catalog và ảnh sản phẩm.
-- [ ] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips.
+- [ ] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips; khu vực Beauty Tips trên trang chủ.
 - [ ] Thống kê lượt thử.
 
 ## Giai đoạn 7: Mở rộng Try-On

@@ -131,9 +131,9 @@ Không giữ transaction mở trong lúc gọi Cloudinary.
 
 ## Tìm kiếm
 
-Truy vấn hiện tại dùng `ILIKE`, nên "son moi" không khớp "Son môi". Giai đoạn 3 thêm extension `unaccent`. Catalog nhỏ chưa cần chỉ mục trigram.
+Dùng extension `unaccent` để "son moi" khớp "Son môi". Mọi từ khóa phải xuất hiện trong tên sản phẩm, thương hiệu hoặc danh mục. Catalog nhỏ chưa cần chỉ mục trigram.
 
 ## Migration và seed
 
 - Migration có phiên bản; local dùng `prisma migrate dev`, khi triển khai dùng `prisma migrate deploy`.
-- Seed tạo vai trò và, chỉ khi chưa có sản phẩm nào, catalog mẫu. Chạy lại không ghi đè dữ liệu đã sửa. Tài khoản admin từ biến môi trường được thêm ở Giai đoạn 4.
+- Seed tạo vai trò và catalog mẫu. Khi đã có bất kỳ sản phẩm nào ngoài catalog mẫu, seed không thêm sản phẩm nữa. Chạy lại không ghi đè dữ liệu đã sửa. Tài khoản admin từ biến môi trường được thêm ở Giai đoạn 4.

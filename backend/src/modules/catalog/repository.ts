@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
-import type { ProductQuery } from './validators.js';
+import type { ProductKey, ProductQuery } from './validators.js';
 
 const namedSelect = { id: true, name: true, slug: true } as const;
 
@@ -28,30 +28,67 @@ const productSelect = {
 const productDetailSelect = {
   ...productSelect,
   usageInstructions: true,
-  ingredients: { orderBy: { position: 'asc' }, select: { ingredient: { select: { id: true, name: true } } } }
+  ingredients: { orderBy: { position: 'asc' }, select: { ingredient: { select: { id: true, name: true } } } },
+  variants: {
+    where: { isActive: true, OR: [{ shadeId: null }, { shade: { isActive: true } }] },
+    orderBy: { sku: 'asc' },
+    select: { id: true, shadeId: true, sku: true, sizeLabel: true, price: true, stock: true }
+  }
 } satisfies Prisma.ProductSelect;
 
 export type ProductRow = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
 
 export const publicProduct = { status: 'ACTIVE', deletedAt: null } satisfies Prisma.ProductWhereInput;
 
-export const findCategories = () => prisma.category.findMany({ orderBy: { name: 'asc' }, select: namedSelect });
+const ORDER_BY = {
+  newest: { createdAt: 'desc' },
+  price_asc: { price: 'asc' },
+  price_desc: { price: 'desc' }
+} satisfies Record<ProductQuery['sort'], Prisma.ProductOrderByWithRelationInput>;
 
-export const findBrands = () => prisma.brand.findMany({ orderBy: { name: 'asc' }, select: namedSelect });
+const hasPublicProduct = { products: { some: publicProduct } };
 
-export function findProducts({ q, categoryId, brandId, tryOnType, page, limit }: ProductQuery) {
+/** Chỉ danh mục có sản phẩm đang bán, trực tiếp hoặc qua danh mục con. */
+export const findCategories = () =>
+  prisma.category.findMany({
+    where: { OR: [hasPublicProduct, { children: { some: hasPublicProduct } }] },
+    orderBy: { name: 'asc' },
+    select: namedSelect
+  });
+
+export const findBrands = () =>
+  prisma.brand.findMany({ where: hasPublicProduct, orderBy: { name: 'asc' }, select: namedSelect });
+
+/**
+ * Sản phẩm có tên, thương hiệu hoặc danh mục chứa đủ mọi từ khóa, không phân biệt dấu và hoa thường.
+ * shortcut: quét cả bảng và trả mọi id khớp, chuyển sang chỉ mục trigram khi catalog vượt vài nghìn sản phẩm
+ */
+async function searchIds(words: string[]) {
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT p.id FROM products p
+    JOIN brands b ON b.id = p.brand_id
+    JOIN categories c ON c.id = p.category_id
+    WHERE NOT EXISTS (
+      SELECT 1 FROM unnest(${words}::text[]) AS word
+      WHERE strpos(lower(unaccent(concat_ws(' ', p.name, b.name, c.name))), lower(unaccent(word))) = 0
+    )`;
+  return rows.map(({ id }) => id);
+}
+
+export async function findProducts({ q, categoryId, brandId, tryOnType, featured, sort, page, limit }: ProductQuery) {
   const where: Prisma.ProductWhereInput = {
     ...publicProduct,
-    categoryId,
+    category: categoryId ? { OR: [{ id: categoryId }, { parentId: categoryId }] } : undefined,
     brandId,
     tryOnType,
-    name: q ? { contains: q, mode: 'insensitive' } : undefined
+    isFeatured: featured,
+    id: q ? { in: await searchIds(q.split(/\s+/)) } : undefined
   };
   return prisma.$transaction([
     prisma.product.findMany({
       where,
-      // id giữ thứ tự ổn định giữa các trang khi createdAt trùng nhau
-      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      // id giữ thứ tự ổn định giữa các trang khi giá trị sắp xếp trùng nhau
+      orderBy: [ORDER_BY[sort], { id: 'asc' }],
       skip: (page - 1) * limit,
       take: limit,
       select: productSelect
@@ -60,5 +97,5 @@ export function findProducts({ q, categoryId, brandId, tryOnType, page, limit }:
   ]);
 }
 
-export const findProduct = (id: string) =>
-  prisma.product.findFirst({ where: { ...publicProduct, id }, select: productDetailSelect });
+export const findProduct = (key: ProductKey) =>
+  prisma.product.findFirst({ where: { ...publicProduct, ...key }, select: productDetailSelect });
