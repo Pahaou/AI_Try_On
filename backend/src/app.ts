@@ -1,11 +1,16 @@
 import express from 'express';
 import helmet from 'helmet';
+import { requireUser } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { rateLimit } from './middleware/rate-limit.js';
 import { adminRouter } from './modules/admin/routes.js';
 import { authRouter } from './modules/auth/routes.js';
 import { catalogRouter } from './modules/catalog/routes.js';
+import { deleteComment } from './modules/community/controller.js';
 import { favoritesRouter } from './modules/favorites/routes.js';
+import { notificationsRouter } from './modules/notifications/routes.js';
 import { postsRouter } from './modules/posts/routes.js';
+import { createReport } from './modules/reports/controller.js';
 import { reviewsRouter } from './modules/reviews/routes.js';
 import { tryOnRouter } from './modules/tryon/routes.js';
 
@@ -23,6 +28,9 @@ app.use('/api/v1', reviewsRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/favorites', favoritesRouter);
 app.use('/api/v1/posts', postsRouter);
+app.delete('/api/v1/comments/:id', requireUser, deleteComment);
+app.post('/api/v1/reports', rateLimit(60 * 60_000, 30), requireUser, createReport);
+app.use('/api/v1/notifications', notificationsRouter);
 app.use('/api/v1/tryon', tryOnRouter);
 app.use('/api/v1/admin', adminRouter);
 app.use(notFoundHandler);

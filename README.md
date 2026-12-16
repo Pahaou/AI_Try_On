@@ -8,8 +8,8 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử màu bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá, Beauty Tips, khu vực quản trị | Lưu kết quả, tải ảnh sản phẩm, cộng đồng |
-| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, xác thực, yêu thích, đánh giá, Beauty Tips và các API quản trị | Lưu kết quả, tải ảnh sản phẩm, community |
+| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử màu bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá, Beauty Tips, cộng đồng, thông báo, khu vực quản trị | Lưu và chia sẻ kết quả, tải ảnh sản phẩm |
+| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, xác thực, yêu thích, đánh giá, Beauty Tips, cộng đồng, báo cáo, thông báo và các API quản trị | Lưu và chia sẻ kết quả, tải ảnh sản phẩm |
 | Database | 26 bảng, migration, seed mẫu | |
 | AI Engine | Lipstick, Blush, Eyeshadow, Foundation | Thử nhiều loại cùng lúc, phát hiện vùng bị che |
 | Docker | Frontend, backend, PostgreSQL, hộp thư giả Mailpit | |

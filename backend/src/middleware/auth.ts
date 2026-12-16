@@ -13,6 +13,10 @@ export const requireUser: RequestHandler = async (request, response, next) => {
   next();
 };
 
+/** Cho cả khách. Token có gửi mà hết hạn thì vẫn trả 401, để trình duyệt làm mới thay vì bị coi là khách. */
+export const optionalUser: RequestHandler = (request, response, next) =>
+  request.headers.authorization ? requireUser(request, response, next) : next();
+
 /** Dùng sau requireUser. */
 export const requireAdmin: RequestHandler = (_request, response, next) => {
   if (!currentUser(response).roles.includes('ADMIN')) {
@@ -22,3 +26,6 @@ export const requireAdmin: RequestHandler = (_request, response, next) => {
 };
 
 export const currentUser = (response: Response) => response.locals.user as CurrentUser;
+
+/** Dùng sau optionalUser. undefined khi là khách. */
+export const viewerId = (response: Response) => (response.locals.user as CurrentUser | undefined)?.id;

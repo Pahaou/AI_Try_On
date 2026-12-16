@@ -72,6 +72,8 @@ erDiagram
 
 **Báo cáo.** `reports` có ba khóa ngoại tới bài viết, bình luận, đánh giá. Đúng một cột được điền.
 
+**Thông báo.** `notifications` chỉ lưu loại và mã bài viết. Tiêu đề được đọc lúc hiển thị, nên không giữ bản sao nội dung đã xóa.
+
 ## tryon_sessions và tryon_results
 
 | Yêu cầu | Cột |

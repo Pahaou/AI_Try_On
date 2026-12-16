@@ -12,7 +12,10 @@ import { api } from '../services/api';
 import { clearSession, useAuth } from '../stores/auth';
 import { useFavorites } from '../stores/favorites';
 import type { OwnReview } from '../types/account';
+import type { Page } from '../types/admin';
 import type { ProductList } from '../types/catalog';
+import type { CommunityPost } from '../types/community';
+import { formatDate } from '../utils/format';
 
 export function ProfilePage() {
   usePageTitle('Tài khoản');
@@ -36,6 +39,7 @@ export function ProfilePage() {
       </div>
       <Section title="Yêu thích"><Favorites /></Section>
       <Section title="Đánh giá của tôi"><OwnReviews /></Section>
+      <Section title="Bài viết của tôi"><OwnPosts /></Section>
       <Section title="Cài đặt tài khoản"><AccountSettings user={user} /></Section>
     </div>
   );
@@ -76,6 +80,24 @@ function OwnReviews() {
             <span className="text-sm text-muted">{STATUS_LABELS[status]}</span>
           </div>
           {body && <p className="max-w-prose whitespace-pre-line break-words">{body}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function OwnPosts() {
+  // shortcut: chỉ hiện 48 bài mới nhất (giới hạn một trang của API), thêm phân trang khi có người dùng vượt số này
+  const { data, error, retry } = useApi<Page<CommunityPost>>('/posts/mine?limit=48');
+  if (error) return <LoadError message="Chưa tải được bài viết." onRetry={retry} />;
+  if (!data) return <div role="status" aria-label="Đang tải bài viết" className="skeleton h-24" />;
+  if (data.total === 0) return <p>Bạn chưa viết bài nào. <Link to="/community" className="text-link">Đến Cộng đồng</Link></p>;
+  return (
+    <ul className="divide-y divide-line">
+      {data.items.map(({ id, title, body, status, createdAt }) => (
+        <li key={id} className="py-3">
+          <Link to={`/community/${id}`} className="text-link max-w-prose"><span className="line-clamp-2 [overflow-wrap:anywhere]">{title ?? body}</span></Link>
+          <p className="text-sm text-muted">{STATUS_LABELS[status]}, {formatDate(createdAt)}</p>
         </li>
       ))}
     </ul>

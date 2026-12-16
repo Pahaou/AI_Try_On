@@ -6,7 +6,8 @@ export const countTotals = () =>
   prisma.$transaction([
     prisma.user.count({ where: { deletedAt: null } }),
     prisma.product.count({ where: { status: 'ACTIVE', deletedAt: null } }),
-    prisma.review.count({ where: { status: 'PENDING' } })
+    prisma.review.count({ where: { status: 'PENDING' } }),
+    prisma.post.count({ where: { kind: 'COMMUNITY', status: 'PENDING', deletedAt: null } })
   ]);
 
 export const countTryOns = (from: Date) =>

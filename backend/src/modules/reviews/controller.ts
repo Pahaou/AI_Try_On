@@ -1,14 +1,8 @@
 import type { RequestHandler } from 'express';
 import { currentUser } from '../../middleware/auth.js';
-import { keyParamsSchema, pageSchema } from '../../validators.js';
+import { keyParamsSchema, moderationQuerySchema, moderationSchema, pageSchema } from '../../validators.js';
 import * as service from './service.js';
-import {
-  createReviewSchema,
-  moderateReviewSchema,
-  moderationQuerySchema,
-  reviewParamsSchema,
-  updateReviewSchema
-} from './validators.js';
+import { createReviewSchema, reviewParamsSchema, updateReviewSchema } from './validators.js';
 
 export const listPublished: RequestHandler = async (request, response) => {
   const { page, limit } = pageSchema.parse(request.query);
@@ -42,6 +36,6 @@ export const listForModeration: RequestHandler = async (request, response) => {
 
 export const moderate: RequestHandler = async (request, response) => {
   const { id } = reviewParamsSchema.parse(request.params);
-  await service.moderate(id, moderateReviewSchema.parse(request.body).status);
+  await service.moderate(id, moderationSchema.parse(request.body).status);
   response.status(204).end();
 };

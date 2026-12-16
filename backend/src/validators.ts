@@ -1,3 +1,4 @@
+import { ContentStatus } from '@prisma/client';
 import { z } from 'zod';
 
 /** Tham số phân trang chung của mọi danh sách. */
@@ -25,6 +26,10 @@ export const keyParamsSchema = z.object({
 export type RecordKey = z.infer<typeof keyParamsSchema>['id'];
 
 export const slugSchema = (max: number) => z.string().max(max).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+/** Nội dung người dùng gửi, dành cho quản trị viên duyệt. */
+export const moderationQuerySchema = pageSchema.extend({ status: z.enum(ContentStatus).default('PENDING') });
+export const moderationSchema = z.strictObject({ status: z.enum(['PUBLISHED', 'HIDDEN']) });
 
 /** Khi sửa, ít nhất một trường phải được gửi lên. */
 export const forUpdate = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>

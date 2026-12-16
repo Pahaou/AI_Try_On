@@ -12,10 +12,7 @@ export function toExcerpt(body: string) {
   return `${cut.slice(0, cut.lastIndexOf(' ') + 1 || EXCERPT_LENGTH).trimEnd()}…`;
 }
 
-const requireFound = <T>(post: T | null) => {
-  if (!post) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy bài viết');
-  return post;
-};
+export const postNotFound = () => new HttpError(404, 'NOT_FOUND', 'Không tìm thấy bài viết');
 
 export async function listPublished(page: number, limit: number) {
   const [rows, total] = await repository.findArticles(true, page, limit);
@@ -28,5 +25,13 @@ export async function listForAdmin(page: number, limit: number) {
   return { items: rows.map(({ body: _body, ...post }) => post), page, limit, total };
 }
 
-export const getPublished = async (key: RecordKey) => requireFound(await repository.findPublished(key));
-export const getForAdmin = async (id: string) => requireFound(await repository.findArticle(id));
+export async function findPublished(key: RecordKey) {
+  const article = await repository.findPublished(key);
+  return article && { ...article, kind: 'ARTICLE' };
+}
+
+export async function getForAdmin(id: string) {
+  const article = await repository.findArticle(id);
+  if (!article) throw postNotFound();
+  return article;
+}

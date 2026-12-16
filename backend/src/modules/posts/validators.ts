@@ -1,8 +1,8 @@
+import { PostKind } from '@prisma/client';
 import { z } from 'zod';
 import { forUpdate, pageSchema, slugSchema, textSchema } from '../../validators.js';
 
-// Bài cộng đồng (COMMUNITY) thuộc Giai đoạn 8
-export const postListSchema = pageSchema.extend({ kind: z.literal('ARTICLE').default('ARTICLE') });
+export const postListSchema = pageSchema.extend({ kind: z.enum(PostKind).default('ARTICLE') });
 
 const article = z.strictObject({
   title: textSchema(200).min(1),

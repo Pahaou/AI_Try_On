@@ -1,10 +1,12 @@
 import { NavLink, Route, Routes } from 'react-router-dom';
 import { NotFoundPage } from '../NotFoundPage';
+import { CommunityPostListPage } from './CommunityPostListPage';
 import { DashboardPage } from './DashboardPage';
 import { PostEditPage } from './PostEditPage';
 import { PostListPage } from './PostListPage';
 import { ProductEditPage } from './ProductEditPage';
 import { ProductListPage } from './ProductListPage';
+import { ReportListPage } from './ReportListPage';
 import { ReviewListPage } from './ReviewListPage';
 import { TaxonomyPage } from './TaxonomyPage';
 import { UserListPage } from './UserListPage';
@@ -15,6 +17,8 @@ const LINKS = [
   { to: '/admin/categories', label: 'Danh mục' },
   { to: '/admin/brands', label: 'Thương hiệu' },
   { to: '/admin/reviews', label: 'Đánh giá' },
+  { to: '/admin/community', label: 'Cộng đồng' },
+  { to: '/admin/reports', label: 'Báo cáo' },
   { to: '/admin/posts', label: 'Beauty Tips' },
   { to: '/admin/users', label: 'Người dùng' }
 ];
@@ -43,6 +47,8 @@ export default function AdminArea() {
           <Route path="categories" element={<TaxonomyPage key="categories" kind="categories" />} />
           <Route path="brands" element={<TaxonomyPage key="brands" kind="brands" />} />
           <Route path="reviews" element={<ReviewListPage />} />
+          <Route path="community" element={<CommunityPostListPage />} />
+          <Route path="reports" element={<ReportListPage />} />
           <Route path="posts" element={<PostListPage />} />
           <Route path="posts/:id" element={<PostEditPage />} />
           <Route path="users" element={<UserListPage />} />

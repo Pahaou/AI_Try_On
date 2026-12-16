@@ -76,7 +76,8 @@ Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn
 
 ## Giai đoạn 8: Community
 
-- [ ] Bài viết, bình luận, thích, chia sẻ kết quả, báo cáo, thông báo, kiểm duyệt.
+- [x] Bài viết, bình luận, thích, báo cáo, thông báo, kiểm duyệt.
+- [ ] Chia sẻ kết quả thử (cần lưu kết quả ở Giai đoạn 5).
 
 ## Giai đoạn 9: Beauty Assistant
 

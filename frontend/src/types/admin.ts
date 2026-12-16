@@ -1,3 +1,4 @@
+import type { ReviewStatus } from './account';
 import type { Product, Shade } from './catalog';
 
 export type ProductStatus = 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
@@ -66,6 +67,34 @@ export type ReviewRow = {
   user: { name: string };
 };
 
+export type CommunityPostRow = {
+  id: string;
+  title: string | null;
+  body: string;
+  authorName: string;
+  createdAt: string;
+  /** Gửi lại khi duyệt, để máy chủ biết bài có bị sửa sau khi tải hay không */
+  updatedAt: string;
+};
+
+export type ReportRow = {
+  id: string;
+  reason: string;
+  reporterName: string;
+  createdAt: string;
+  target: {
+    type: 'POST' | 'COMMENT' | 'REVIEW';
+    id: string;
+    title?: string | null;
+    body: string | null;
+    status: ReviewStatus;
+    authorName: string;
+    postId?: string;
+    rating?: number;
+    productSlug?: string;
+  };
+};
+
 export type PostStatus = 'PENDING' | 'PUBLISHED';
 export type PostRow = { id: string; title: string; slug: string; status: PostStatus; createdAt: string };
 export type Post = PostRow & { body: string };
@@ -74,6 +103,8 @@ export type Dashboard = {
   users: number;
   products: number;
   pendingReviews: number;
+  pendingPosts: number;
+  openReports: number;
   tryOns: { total: number; succeeded: number; failed: number; successRate: number | null };
   topProducts: { id: string; name: string; count: number }[];
   topShades: { id: string; name: string; hexColor: string; productName: string; count: number }[];

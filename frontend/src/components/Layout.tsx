@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigationType, useOutletContext } from 'react-
 import { useApi } from '../hooks/useApi';
 import { refreshSession, useAuth } from '../stores/auth';
 import { clearFavorites, loadFavorites } from '../stores/favorites';
+import { clearUnread, loadUnread } from '../stores/notifications';
 import type { Named } from '../types/catalog';
 import { Footer } from './Footer';
 import { Header } from './Header';
@@ -25,6 +26,11 @@ export function Layout() {
     loadFavorites().catch(console.error);
     return clearFavorites;
   }, [userId]);
+
+  useEffect(() => {
+    if (userId) loadUnread().catch(console.error);
+    else clearUnread();
+  }, [userId, pathname]);
 
   // Sang trang mới thì về đầu trang và chuyển tiêu điểm; nút quay lại của trình duyệt tự khôi phục vị trí cũ
   useEffect(() => {

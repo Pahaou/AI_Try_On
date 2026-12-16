@@ -11,7 +11,8 @@ export const authRouter = Router();
 
 authRouter.post('/register', rateLimit(60 * MINUTE, 20), controller.register);
 authRouter.post('/login', passwordLimit, controller.login);
-authRouter.post('/refresh', rateLimit(MINUTE, 60), controller.refresh);
+// Mỗi lần mở trang gọi một lần, kể cả khách, nên cũng chỉ đếm lần sai
+authRouter.post('/refresh', rateLimit(MINUTE, 60, { skipSuccessfulRequests: true }), controller.refresh);
 authRouter.post('/logout', controller.logout);
 authRouter.post('/password/forgot', rateLimit(15 * MINUTE, 5), controller.forgotPassword);
 authRouter.post('/password/reset', passwordLimit, controller.resetPassword);

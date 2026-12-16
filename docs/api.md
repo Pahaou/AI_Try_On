@@ -92,14 +92,17 @@ Sửa đánh giá sẽ đưa về trạng thái chờ duyệt.
 
 ## Thông báo
 
-`GET /notifications`, `PATCH /notifications/:id` `{read: true}`. Quyền U.
+Quyền U. `GET /notifications` trả thêm `unread`, số thông báo chưa đọc. `PATCH /notifications/:id` `{read: true}` đánh dấu một thông báo, `PATCH /notifications` `{read: true}` đánh dấu tất cả.
+
+Loại: `POST_PUBLISHED`, `POST_HIDDEN`, `POST_COMMENTED`, `COMMENT_HIDDEN`. Bình luận mới trên cùng một bài được gộp tới khi người nhận đọc.
 
 ## Community
 
 | Endpoint | Quyền |
 |---|---|
-| `GET /posts?kind=ARTICLE\|COMMUNITY`, `GET /posts/:id` | K, nhận UUID hoặc slug. Hiện mới có `ARTICLE` |
-| `POST /posts` `{body, title?, tryOnResultId?}` | U |
+| `GET /posts?kind=ARTICLE\|COMMUNITY`, `GET /posts/:id` | K, nhận UUID hoặc slug. Người đăng nhập nhận thêm `liked`; người đăng xem được bài chưa duyệt của mình |
+| `GET /posts/mine` | U, bài cộng đồng của mình ở mọi trạng thái |
+| `POST /posts` `{body, title?}` | U |
 | `PATCH /posts/:id`, `DELETE /posts/:id` | Chủ sở hữu |
 | `GET /posts/:id/comments` | K |
 | `POST /posts/:id/comments` `{body}` | U |
@@ -107,7 +110,7 @@ Sửa đánh giá sẽ đưa về trạng thái chờ duyệt.
 | `PUT /posts/:id/like`, `DELETE /posts/:id/like` | U |
 | `POST /reports` `{postId \| commentId \| reviewId, reason}` | U |
 
-`tryOnResultId` phải thuộc người đăng.
+Bài mới và bài vừa sửa ở trạng thái `PENDING` tới khi được duyệt. Bình luận hiện ngay. Đính kèm kết quả thử (`tryOnResultId`, phải thuộc người đăng) sẽ có cùng với tính năng lưu kết quả.
 
 ## Beauty Assistant
 
@@ -119,7 +122,7 @@ Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`. Giá t
 
 | Endpoint | Mô tả |
 |---|---|
-| `GET /admin/dashboard?from` | Số người dùng, sản phẩm đang bán, đánh giá chờ duyệt; lượt thử, tỷ lệ thành công, 5 sản phẩm và 5 màu được thử nhiều nhất từ thời điểm `from` (ISO 8601). Tỷ lệ chỉ tính lần thử đã kết thúc |
+| `GET /admin/dashboard?from` | Số người dùng, sản phẩm đang bán, đánh giá và bài cộng đồng chờ duyệt, báo cáo chưa xử lý; lượt thử, tỷ lệ thành công, 5 sản phẩm và 5 màu được thử nhiều nhất từ thời điểm `from` (ISO 8601). Tỷ lệ chỉ tính lần thử đã kết thúc |
 | `GET, POST /admin/products`, `GET, PATCH /admin/products/:id` | Lọc theo `q`, `status`. Lưu trữ bằng `status: "ARCHIVED"`, không có xóa. `ingredients` là mảng tên theo thứ tự, thay toàn bộ khi sửa |
 | `POST /admin/products/:id/shades`, `PATCH /admin/shades/:id` | Ngừng bán bằng `isActive: false` |
 | `POST /admin/products/:id/variants`, `PATCH /admin/variants/:id` | |
@@ -127,9 +130,10 @@ Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`. Giá t
 | `GET, POST, PATCH, DELETE /admin/categories`, `/admin/brands` | 409 nếu còn sản phẩm. Danh mục có tối đa hai cấp |
 | `GET /admin/users`, `PATCH /admin/users/:id` | Tìm theo `q`. `{status?, roles?}`, không áp dụng cho chính mình. Khóa tài khoản sẽ đóng mọi phiên của người đó |
 | `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Duyệt hoặc ẩn |
-| `GET, POST /admin/posts`, `GET, PATCH, DELETE /admin/posts/:id` | Soạn Beauty Tips: `{title, slug, body, status}`, `body` là văn bản thuần, `PENDING` là bản nháp. Bài cộng đồng thêm ở Giai đoạn 8 |
-| `PATCH /admin/comments/:id` | Ẩn hoặc hiện. Giai đoạn 8 |
-| `GET /admin/reports`, `PATCH /admin/reports/:id` | Giai đoạn 8 |
+| `GET, POST /admin/posts`, `GET, PATCH, DELETE /admin/posts/:id` | Soạn Beauty Tips: `{title, slug, body, status}`, `body` là văn bản thuần, `PENDING` là bản nháp. |
+| `GET /admin/community-posts?status`, `PATCH /admin/community-posts/:id` | `{status, updatedAt}`, `updatedAt` là giá trị vừa đọc. 409 nếu bài đã bị sửa từ lúc đó |
+| `PATCH /admin/comments/:id` | Ẩn hoặc hiện |
+| `GET /admin/reports`, `PATCH /admin/reports/:id` | `{status}`: `RESOLVED` ẩn nội dung và đóng mọi báo cáo về nó, `DISMISSED` chỉ bỏ qua báo cáo này |
 
 ## Giỏ hàng và đơn hàng
 

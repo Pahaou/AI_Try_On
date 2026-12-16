@@ -125,6 +125,15 @@ describe('phiên đăng nhập', () => {
     expect((await refresh(cookie)).status).toBe(401);
   });
 
+  it('nhiều người chung một IP mở trang liên tục vẫn giữ được phiên', async () => {
+    let { cookie } = await register();
+    for (let i = 0; i < 61; i++) {
+      const response = await refresh(cookie);
+      expect(response.status).toBe(200);
+      cookie = cookieOf(response);
+    }
+  });
+
   it('đăng xuất hủy token ngay, không có ân hạn', async () => {
     const { cookie } = await register();
     expect((await call('post', '/logout', { cookie })).status).toBe(204);

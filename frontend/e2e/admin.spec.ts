@@ -200,7 +200,7 @@ for (const width of [320, 768, 1280]) {
     await login(page, ADMIN);
     const api = await adminApi(request);
     const { id } = (await api.get('products?q=velvet')).items[0];
-    const paths = ['', '/products', `/products/${id}`, '/categories', '/brands', '/reviews', '/posts', '/posts/new', '/users'];
+    const paths = ['', '/products', `/products/${id}`, '/categories', '/brands', '/reviews', '/community', '/reports', '/posts', '/posts/new', '/users'];
     for (const path of paths) {
       await page.goto(`/admin${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

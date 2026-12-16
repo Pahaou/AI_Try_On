@@ -1,8 +1,10 @@
+import { countOpen } from '../../reports/repository.js';
 import * as repository from './repository.js';
 
 export async function getDashboard(from: Date) {
-  const [[users, products, pendingReviews], byStatus, topProducts, topShades] = await Promise.all([
+  const [[users, products, pendingReviews, pendingPosts], openReports, byStatus, topProducts, topShades] = await Promise.all([
     repository.countTotals(),
+    countOpen(),
     repository.countTryOns(from),
     repository.findTopProducts(from),
     repository.findTopShades(from)
@@ -14,6 +16,8 @@ export async function getDashboard(from: Date) {
     users,
     products,
     pendingReviews,
+    pendingPosts,
+    openReports,
     tryOns: {
       total: succeeded + failed + count('PROCESSING'),
       succeeded,

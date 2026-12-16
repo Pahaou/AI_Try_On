@@ -28,13 +28,19 @@ export function DashboardPage() {
     <>
       <h1 className="mb-6 font-display text-3xl">Tổng quan</h1>
       <Loaded api={request}>
-        {({ users, products, pendingReviews, tryOns, topProducts, topShades }) => (
+        {({ users, products, pendingReviews, pendingPosts, openReports, tryOns, topProducts, topShades }) => (
           <>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-3">
               <Stat label="Người dùng" value={formatCount(users)} />
               <Stat label="Sản phẩm đang bán" value={formatCount(products)} />
               <Stat label="Đánh giá chờ duyệt" value={formatCount(pendingReviews)}>
                 {pendingReviews > 0 && <Link to="/admin/reviews" className="text-link">Duyệt ngay</Link>}
+              </Stat>
+              <Stat label="Bài cộng đồng chờ duyệt" value={formatCount(pendingPosts)}>
+                {pendingPosts > 0 && <Link to="/admin/community" className="text-link">Duyệt bài</Link>}
+              </Stat>
+              <Stat label="Báo cáo chưa xử lý" value={formatCount(openReports)}>
+                {openReports > 0 && <Link to="/admin/reports" className="text-link">Xem báo cáo</Link>}
               </Stat>
             </dl>
 

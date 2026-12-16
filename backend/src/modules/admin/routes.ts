@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { requireAdmin, requireUser } from '../../middleware/auth.js';
+import * as community from '../community/controller.js';
 import * as posts from '../posts/controller.js';
+import * as reports from '../reports/controller.js';
 import * as reviews from '../reviews/controller.js';
 import * as catalog from './catalog/controller.js';
 import { getDashboard } from './dashboard/controller.js';
@@ -30,6 +32,12 @@ adminRouter.patch('/users/:id', users.updateUser);
 
 adminRouter.get('/reviews', reviews.listForModeration);
 adminRouter.patch('/reviews/:id', reviews.moderate);
+
+adminRouter.get('/community-posts', community.listForModeration);
+adminRouter.patch('/community-posts/:id', community.moderatePost);
+adminRouter.patch('/comments/:id', community.moderateComment);
+adminRouter.get('/reports', reports.listReports);
+adminRouter.patch('/reports/:id', reports.closeReport);
 
 adminRouter.route('/posts').get(posts.listForAdmin).post(posts.createArticle);
 adminRouter.route('/posts/:id').get(posts.getForAdmin).patch(posts.updateArticle).delete(posts.deleteArticle);

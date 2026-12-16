@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LoadError } from '../../components/LoadError';
+import { ReportButton } from '../../components/ReportButton';
 import { useApi } from '../../hooks/useApi';
 import { useAuth } from '../../stores/auth';
 import type { OwnReview, ReviewList } from '../../types/account';
@@ -45,6 +46,7 @@ export function ReviewSection({ productId }: { productId: string }) {
                       <span className="min-w-0 break-words text-sm text-muted">{authorName}, {formatDate(createdAt)}</span>
                     </div>
                     {body && <p className="mt-2 max-w-prose whitespace-pre-line break-words leading-relaxed">{body}</p>}
+                    <ReportButton target={{ reviewId: id }} label={`đánh giá của ${authorName}`} />
                   </li>
                 ))}
               </ul>

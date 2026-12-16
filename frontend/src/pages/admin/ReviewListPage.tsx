@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Pagination } from '../../components/Pagination';
 import { ActionButton } from '../../features/admin/ActionButton';
 import { Loaded } from '../../features/admin/Loaded';
+import { MODERATION_TABS, StatusTabs } from '../../features/admin/StatusTabs';
 import { RatingStars } from '../../features/reviews/RatingStars';
 import { useApi } from '../../hooks/useApi';
 import { usePageTitle } from '../../hooks/usePageTitle';
@@ -10,12 +11,6 @@ import { api } from '../../services/api';
 import type { ReviewStatus } from '../../types/account';
 import type { Page, ReviewRow } from '../../types/admin';
 import { formatDate } from '../../utils/format';
-
-const TABS: { status: ReviewStatus; label: string }[] = [
-  { status: 'PENDING', label: 'Chờ duyệt' },
-  { status: 'PUBLISHED', label: 'Đã đăng' },
-  { status: 'HIDDEN', label: 'Đã ẩn' }
-];
 
 export function ReviewListPage() {
   usePageTitle('Duyệt đánh giá');
@@ -29,18 +24,7 @@ export function ReviewListPage() {
   return (
     <>
       <h1 className="font-display text-3xl">Đánh giá</h1>
-      <nav aria-label="Trạng thái đánh giá" className="my-4 flex flex-wrap gap-x-6">
-        {TABS.map((tab) => (
-          <Link
-            key={tab.status}
-            to={`?${withParam('status', tab.status)}`}
-            aria-current={tab.status === status ? 'page' : undefined}
-            className="flex min-h-11 items-center text-sm underline-offset-8 hover:underline aria-[current]:font-semibold aria-[current]:underline"
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
+      <StatusTabs label="Trạng thái đánh giá" tabs={MODERATION_TABS} current={status} withParam={withParam} />
       <Loaded api={request}>
         {(data) => (
           <>

@@ -13,7 +13,7 @@ export function TipPage() {
   usePageTitle(tip?.title);
 
   if (loading) return <PageSkeleton />;
-  if (error === 'NOT_FOUND') return <NotFoundPage title="Không tìm thấy bài viết" />;
+  if (error === 'NOT_FOUND' || tip?.kind === 'COMMUNITY') return <NotFoundPage title="Không tìm thấy bài viết" />;
   if (!tip) {
     return (
       <div className="container-page pt-12">
