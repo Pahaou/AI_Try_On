@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom';
 import { useCategories } from '../components/Layout';
 import { LoadError } from '../components/LoadError';
 import { ProductGrid, ProductGridSkeleton } from '../components/ProductGrid';
+import { TipGrid } from '../components/TipGrid';
 import { useApi } from '../hooks/useApi';
 import { usePageTitle } from '../hooks/usePageTitle';
 import type { ProductList } from '../types/catalog';
+import type { TipList } from '../types/tips';
 import { tryOnPath } from '../utils/tryon';
 
 const HERO_SHADES = 6;
@@ -49,7 +51,23 @@ export function HomePage() {
       )}
       <ProductSection id="featured" title="Nổi bật" query="featured=true&limit=4" />
       <ProductSection id="newest" title="Mới nhất" query="limit=4" moreLink />
+      <Tips />
     </>
+  );
+}
+
+/** Ẩn khi chưa có bài nào. */
+function Tips() {
+  const { data } = useApi<TipList>('/posts?kind=ARTICLE&limit=3');
+  if (!data?.items.length) return null;
+  return (
+    <section aria-labelledby="tips" className="container-page pt-16">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6">
+        <h2 id="tips" className="font-display text-3xl">Beauty Tips</h2>
+        <Link to="/tips" className="text-link">Xem tất cả</Link>
+      </div>
+      <TipGrid tips={data.items} />
+    </section>
   );
 }
 

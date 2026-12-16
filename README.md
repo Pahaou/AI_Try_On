@@ -4,19 +4,19 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 ## Trạng thái
 
-Đã có nền tảng, thử son ảo, catalog, trang chủ và tài khoản (Giai đoạn 1 đến 4). Còn lại ở [roadmap](tasks/todo.md).
+Đã có nền tảng, thử son ảo, catalog, trang chủ, tài khoản (Giai đoạn 1 đến 4) và khu vực quản trị (Giai đoạn 6, trừ ảnh sản phẩm). Còn lại ở [roadmap](tasks/todo.md).
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử son bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá | Lưu kết quả, admin, cộng đồng |
-| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, xác thực, yêu thích, đánh giá và duyệt đánh giá | Lưu kết quả, quản lý catalog, community |
+| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử son bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá, Beauty Tips, khu vực quản trị | Lưu kết quả, tải ảnh sản phẩm, cộng đồng |
+| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, xác thực, yêu thích, đánh giá, Beauty Tips và các API quản trị | Lưu kết quả, tải ảnh sản phẩm, community |
 | Database | 26 bảng, migration, seed mẫu | |
 | AI Engine | Lipstick cho ảnh tĩnh | Phát hiện môi bị che, các loại trang điểm khác |
 | Docker | Frontend, backend, PostgreSQL, hộp thư giả Mailpit | |
 
 ## Chạy bằng Docker
 
-1. Sao chép `.env.example` thành `.env`, thay `replace-with-local-secret` ở **cả hai** dòng `POSTGRES_PASSWORD` và `DATABASE_URL` bằng cùng một mật khẩu. Đặt `JWT_ACCESS_SECRET` là chuỗi ngẫu nhiên ít nhất 32 ký tự. Muốn có tài khoản quản trị thì điền `ADMIN_EMAIL` và `ADMIN_PASSWORD`.
+1. Sao chép `.env.example` thành `.env`, thay `replace-with-local-secret` ở **cả hai** dòng `POSTGRES_PASSWORD` và `DATABASE_URL` bằng cùng một mật khẩu. Đặt `JWT_ACCESS_SECRET` là chuỗi ngẫu nhiên ít nhất 32 ký tự. Muốn có tài khoản quản trị thì điền `ADMIN_EMAIL` và `ADMIN_PASSWORD`, rồi đăng nhập và mở http://localhost:5173/admin.
 2. Chạy `docker compose up --build`.
 3. Mở http://localhost:5173. Email hệ thống gửi (đặt lại mật khẩu) nằm ở http://localhost:8025, không đi ra ngoài.
 

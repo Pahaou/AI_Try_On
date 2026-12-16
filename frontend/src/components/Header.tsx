@@ -47,6 +47,7 @@ export function Header({ categories = [] }: { categories?: Named[] }) {
           {categories.map(({ id, name }) =>
             link(`/products?categoryId=${id}`, name, pathname === '/products' && activeCategory === id)
           )}
+          {user?.roles.includes('ADMIN') && link('/admin', 'Quản trị', pathname.startsWith('/admin'))}
           {ready && (user ? link('/profile', 'Tài khoản', pathname === '/profile') : link('/login', 'Đăng nhập', pathname === '/login'))}
           <Link to="/try-on" className="button primary mt-3 lg:mt-0">Thử son ảo</Link>
         </nav>

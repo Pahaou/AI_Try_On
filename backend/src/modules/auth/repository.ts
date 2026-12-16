@@ -106,7 +106,8 @@ export async function anonymizeUser(id: string) {
     prisma.userRole.deleteMany(owned),
     prisma.tryOnResult.updateMany({ where: { session: { userId: id }, deletedAt: null }, data: { deletedAt } }),
     prisma.tryOnSession.updateMany({ where: { userId: id, deletedAt: null }, data: { deletedAt } }),
-    prisma.post.updateMany({ where: { authorId: id, deletedAt: null }, data: { deletedAt } }),
+    // Bài Beauty Tips là nội dung của cửa hàng, không phải của riêng người viết
+    prisma.post.updateMany({ where: { authorId: id, kind: 'COMMUNITY', deletedAt: null }, data: { deletedAt } }),
     prisma.user.update({
       where: { id },
       data: { email: `${id}@deleted.invalid`, name: 'Tài khoản đã xóa', passwordHash: '', status: 'DISABLED', deletedAt }

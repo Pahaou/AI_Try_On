@@ -79,14 +79,13 @@ Khóa ngoại `tryon_results → tryon_sessions` là `RESTRICT`, nên không th�
 AI-Try-On/
 ├── frontend/src/
 │   ├── components/      # nút, input, dialog, swatch dùng chung
-│   ├── layouts/         # MainLayout, AdminLayout
-│   ├── pages/           # mỗi route một trang
+│   ├── pages/           # mỗi route một trang; admin/ được tải riêng
 │   ├── features/        # auth, catalog, tryon, profile, community, admin, assistant
 │   ├── services/        # axios client và hàm gọi API
 │   ├── hooks/  stores/  types/  utils/
 ├── backend/
 │   ├── src/
-│   │   ├── modules/     # auth, catalog, tryon, favorites, reviews, community, assistant, admin
+│   │   ├── modules/     # auth, catalog, tryon, favorites, reviews, posts, assistant, admin
 │   │   ├── middleware/  # auth, role, validate, rate limit, error
 │   │   ├── config/      # đọc và kiểm tra biến môi trường
 │   │   ├── services/    # cloudinary, email

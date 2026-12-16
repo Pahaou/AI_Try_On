@@ -1,0 +1,90 @@
+import type { Prisma } from '@prisma/client';
+import { prisma } from '../../../db.js';
+import { searchProductIds } from '../../catalog/repository.js';
+import type { BrandInput, CategoryInput, ProductInput, ProductList, ShadeInput, VariantInput } from './validators.js';
+
+// ---------- Sản phẩm ----------
+
+export async function findProducts({ q, status, page, limit }: ProductList) {
+  const where = {
+    deletedAt: null,
+    status,
+    id: q ? { in: await searchProductIds(q) } : undefined
+  } satisfies Prisma.ProductWhereInput;
+  return prisma.$transaction([
+    prisma.product.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        price: true,
+        status: true,
+        isFeatured: true,
+        category: { select: { name: true } },
+        brand: { select: { name: true } },
+        _count: { select: { shades: true, variants: true } }
+      }
+    }),
+    prisma.product.count({ where })
+  ]);
+}
+
+export const findProduct = (id: string) =>
+  prisma.product.findFirst({
+    where: { id, deletedAt: null },
+    include: {
+      shades: { orderBy: { code: 'asc' } },
+      variants: { orderBy: { sku: 'asc' } },
+      ingredients: { orderBy: { position: 'asc' }, select: { ingredient: { select: { name: true } } } }
+    }
+  });
+
+const ingredientRows = (names: string[]) =>
+  // Cùng một thành phần nhập hai lần chỉ giữ lần đầu
+  [...new Set(names)].map((name, position) => ({
+    position,
+    ingredient: { connectOrCreate: { where: { name }, create: { name } } }
+  }));
+
+export const createProduct = ({ ingredients, ...data }: ProductInput) =>
+  prisma.product.create({ data: { ...data, ingredients: { create: ingredientRows(ingredients) } }, select: { id: true } });
+
+/** Danh sách thành phần được thay toàn bộ, trong cùng transaction với phần còn lại. */
+export const updateProduct = (id: string, { ingredients, ...data }: Partial<ProductInput>) =>
+  prisma.product.update({
+    where: { id, deletedAt: null },
+    data: { ...data, ingredients: ingredients && { deleteMany: {}, create: ingredientRows(ingredients) } },
+    select: { id: true }
+  });
+
+export const createShade = (productId: string, data: ShadeInput) =>
+  prisma.productShade.create({ data: { ...data, productId }, select: { id: true } });
+
+export const updateShade = (id: string, data: Partial<ShadeInput>) => prisma.productShade.update({ where: { id }, data });
+
+export const createVariant = (productId: string, data: VariantInput) =>
+  prisma.productVariant.create({ data: { ...data, productId }, select: { id: true } });
+
+export const updateVariant = (id: string, data: Partial<VariantInput>) => prisma.productVariant.update({ where: { id }, data });
+
+// ---------- Danh mục và thương hiệu ----------
+
+const withCount = { id: true, name: true, slug: true, _count: { select: { products: true } } } as const;
+
+export const findCategories = () =>
+  prisma.category.findMany({ orderBy: { name: 'asc' }, select: { ...withCount, parentId: true } });
+
+export const findCategory = (id: string) =>
+  prisma.category.findUnique({ where: { id }, select: { parentId: true, _count: { select: { children: true, products: true } } } });
+
+export const createCategory = (data: CategoryInput) => prisma.category.create({ data, select: { id: true } });
+export const updateCategory = (id: string, data: Partial<CategoryInput>) => prisma.category.update({ where: { id }, data });
+export const deleteCategory = (id: string) => prisma.category.delete({ where: { id } });
+
+export const findBrands = () => prisma.brand.findMany({ orderBy: { name: 'asc' }, select: withCount });
+export const createBrand = (data: BrandInput) => prisma.brand.create({ data, select: { id: true } });
+export const updateBrand = (id: string, data: Partial<BrandInput>) => prisma.brand.update({ where: { id }, data });
+export const deleteBrand = (id: string) => prisma.brand.delete({ where: { id } });

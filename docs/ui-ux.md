@@ -44,8 +44,8 @@ Chỉ học cấu trúc, không dùng logo, ảnh hay nội dung.
 | `/try-on?shade=<id>` | Beauty Studio |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Tài khoản |
 | `/profile` | Hồ sơ, yêu thích, lịch sử, kết quả |
-| `/tips`, `/community` | Bài viết, cộng đồng |
-| `/admin/*` | Quản trị |
+| `/tips`, `/tips/:slug`, `/community` | Beauty Tips, cộng đồng |
+| `/admin` | Tổng quan; `/admin/products`, `categories`, `brands`, `reviews`, `posts`, `users` |
 
 Beauty Assistant là một khung mở từ góc màn hình, không phải trang riêng. Trang chi tiết dùng slug trên URL, nên `GET /products/:id` sẽ nhận cả UUID lẫn slug.
 

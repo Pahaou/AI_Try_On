@@ -98,7 +98,7 @@ Sửa đánh giá sẽ đưa về trạng thái chờ duyệt.
 
 | Endpoint | Quyền |
 |---|---|
-| `GET /posts?kind=ARTICLE\|COMMUNITY`, `GET /posts/:id` | K |
+| `GET /posts?kind=ARTICLE\|COMMUNITY`, `GET /posts/:id` | K, nhận UUID hoặc slug. Hiện mới có `ARTICLE` |
 | `POST /posts` `{body, title?, tryOnResultId?}` | U |
 | `PATCH /posts/:id`, `DELETE /posts/:id` | Chủ sở hữu |
 | `GET /posts/:id/comments` | K |
@@ -115,21 +115,21 @@ Sửa đánh giá sẽ đưa về trạng thái chờ duyệt.
 
 ## Admin
 
-Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`.
+Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`. Giá trị trùng (đường dẫn, SKU, mã màu) trả 409.
 
 | Endpoint | Mô tả |
 |---|---|
-| `GET /admin/dashboard?from&to` | Số liệu tổng quan và thống kê thử |
-| `GET, POST /admin/products`, `GET, PATCH, DELETE /admin/products/:id` | `DELETE` là lưu trữ |
+| `GET /admin/dashboard?from` | Số người dùng, sản phẩm đang bán, đánh giá chờ duyệt; lượt thử, tỷ lệ thành công, 5 sản phẩm và 5 màu được thử nhiều nhất từ thời điểm `from` (ISO 8601). Tỷ lệ chỉ tính lần thử đã kết thúc |
+| `GET, POST /admin/products`, `GET, PATCH /admin/products/:id` | Lọc theo `q`, `status`. Lưu trữ bằng `status: "ARCHIVED"`, không có xóa. `ingredients` là mảng tên theo thứ tự, thay toàn bộ khi sửa |
 | `POST /admin/products/:id/shades`, `PATCH /admin/shades/:id` | Ngừng bán bằng `isActive: false` |
 | `POST /admin/products/:id/variants`, `PATCH /admin/variants/:id` | |
-| `POST /admin/products/:id/images`, `PATCH, DELETE /admin/images/:id` | Body nhị phân khi tạo |
-| `GET, POST, PATCH, DELETE /admin/categories`, `/admin/brands` | 409 nếu còn sản phẩm |
-| `GET /admin/users`, `PATCH /admin/users/:id` | `{status?, roles?}`, không áp dụng cho chính mình |
+| `POST /admin/products/:id/images`, `PATCH, DELETE /admin/images/:id` | Body nhị phân khi tạo. Chưa làm, cần Cloudinary |
+| `GET, POST, PATCH, DELETE /admin/categories`, `/admin/brands` | 409 nếu còn sản phẩm. Danh mục có tối đa hai cấp |
+| `GET /admin/users`, `PATCH /admin/users/:id` | Tìm theo `q`. `{status?, roles?}`, không áp dụng cho chính mình. Khóa tài khoản sẽ đóng mọi phiên của người đó |
 | `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Duyệt hoặc ẩn |
-| `GET, POST /admin/posts`, `PATCH, DELETE /admin/posts/:id` | Gồm soạn Beauty Tips |
-| `PATCH /admin/comments/:id` | Ẩn hoặc hiện |
-| `GET /admin/reports`, `PATCH /admin/reports/:id` | |
+| `GET, POST /admin/posts`, `GET, PATCH, DELETE /admin/posts/:id` | Soạn Beauty Tips: `{title, slug, body, status}`, `body` là văn bản thuần, `PENDING` là bản nháp. Bài cộng đồng thêm ở Giai đoạn 8 |
+| `PATCH /admin/comments/:id` | Ẩn hoặc hiện. Giai đoạn 8 |
+| `GET /admin/reports`, `PATCH /admin/reports/:id` | Giai đoạn 8 |
 
 ## Giỏ hàng và đơn hàng
 

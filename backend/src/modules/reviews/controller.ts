@@ -1,7 +1,6 @@
 import type { RequestHandler } from 'express';
 import { currentUser } from '../../middleware/auth.js';
-import { pageSchema } from '../../validators.js';
-import { productParamsSchema } from '../catalog/validators.js';
+import { keyParamsSchema, pageSchema } from '../../validators.js';
 import * as service from './service.js';
 import {
   createReviewSchema,
@@ -13,7 +12,7 @@ import {
 
 export const listPublished: RequestHandler = async (request, response) => {
   const { page, limit } = pageSchema.parse(request.query);
-  response.json(await service.listPublished(productParamsSchema.parse(request.params).id, page, limit));
+  response.json(await service.listPublished(keyParamsSchema.parse(request.params).id, page, limit));
 };
 
 export const listOwn: RequestHandler = async (_request, response) => {

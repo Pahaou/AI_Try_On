@@ -1,6 +1,7 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { RequireUser } from './components/RequireUser';
+import { PageSkeleton, RequireUser } from './components/RequireUser';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -10,7 +11,12 @@ import { ProductsPage } from './pages/ProductsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { TipPage } from './pages/TipPage';
+import { TipsPage } from './pages/TipsPage';
 import { TryOnPage } from './pages/TryOnPage';
+
+// Khách không phải tải mã của khu vực quản trị
+const AdminArea = lazy(() => import('./pages/admin/AdminArea'));
 
 export default function App() {
   return (
@@ -20,12 +26,17 @@ export default function App() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="products/:slug" element={<ProductPage />} />
         <Route path="try-on" element={<TryOnPage />} />
+        <Route path="tips" element={<TipsPage />} />
+        <Route path="tips/:slug" element={<TipPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route element={<RequireUser />}>
           <Route path="profile" element={<ProfilePage />} />
+        </Route>
+        <Route element={<RequireUser role="ADMIN" />}>
+          <Route path="admin/*" element={<Suspense fallback={<PageSkeleton />}><AdminArea /></Suspense>} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

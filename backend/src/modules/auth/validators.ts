@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { textSchema } from '../../validators.js';
 
 const email = z.string().trim().toLowerCase().max(320).pipe(z.email());
 // NFC: cùng một mật khẩu có dấu, gõ bằng hai bộ gõ khác nhau, phải cho cùng kết quả
 const password = z.string().max(128).normalize('NFC');
 const newPassword = z.string().min(8).max(128).normalize('NFC');
-const name = z.string().trim().min(1).max(120).regex(/^[^\0]*$/);
+const name = textSchema(120).min(1);
 
 export const registerSchema = z.strictObject({ email, password: newPassword, name });
 export const loginSchema = z.strictObject({ email, password });

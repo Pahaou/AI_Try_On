@@ -50,7 +50,7 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 - [x] Đăng ký, đăng nhập, refresh, đăng xuất, phân quyền; admin đầu tiên từ biến môi trường.
 - [x] Quên và đặt lại mật khẩu.
-- [x] Hồ sơ, yêu thích, đánh giá; hiện điểm và đánh giá ở trang chi tiết. Duyệt đánh giá mới có API, giao diện làm ở Giai đoạn 6.
+- [x] Hồ sơ, yêu thích, đánh giá; hiện điểm và đánh giá ở trang chi tiết. Giao diện duyệt đánh giá làm ở Giai đoạn 6.
 
 ## Giai đoạn 5: Lưu kết quả
 
@@ -61,9 +61,10 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 ## Giai đoạn 6: Admin
 
-- [ ] Quản lý catalog và ảnh sản phẩm.
-- [ ] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips; khu vực Beauty Tips trên trang chủ.
-- [ ] Thống kê lượt thử.
+- [x] Quản lý sản phẩm, màu, phiên bản, danh mục, thương hiệu.
+- [ ] Tải ảnh sản phẩm và ảnh bài viết (cần khóa Cloudinary).
+- [x] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips; khu vực Beauty Tips trên trang chủ.
+- [x] Thống kê lượt thử.
 
 ## Giai đoạn 7: Mở rộng Try-On
 

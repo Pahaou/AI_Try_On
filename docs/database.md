@@ -117,7 +117,7 @@ Sự đồng ý lưu ảnh kết quả nằm ở bảng khác nên được ki�
 
 Soft delete (`deleted_at`) có ở `users`, `products`, `tryon_sessions`, `tryon_results`, `posts`.
 
-**Xóa tài khoản:** thu hồi token, đánh dấu xóa mọi phiên, kết quả và bài viết để tác vụ dọn ảnh xử lý, rồi thay tên và email bằng giá trị ẩn danh. Dòng `users` được giữ lại để đơn hàng không mất tham chiếu.
+**Xóa tài khoản:** thu hồi token, đánh dấu xóa mọi phiên, kết quả và bài cộng đồng (bài Beauty Tips là nội dung của cửa hàng nên giữ lại) để tác vụ dọn ảnh xử lý, rồi thay tên và email bằng giá trị ẩn danh. Dòng `users` được giữ lại để đơn hàng không mất tham chiếu.
 
 ## Transaction
 

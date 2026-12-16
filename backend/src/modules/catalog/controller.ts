@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
+import { keyParamsSchema } from '../../validators.js';
 import * as service from './service.js';
-import { productParamsSchema, productQuerySchema } from './validators.js';
+import { productQuerySchema } from './validators.js';
 
 export const listCategories: RequestHandler = async (_request, response) => {
   response.json(await service.listCategories());
@@ -15,5 +16,5 @@ export const listProducts: RequestHandler = async (request, response) => {
 };
 
 export const getProduct: RequestHandler = async (request, response) => {
-  response.json(await service.getProduct(productParamsSchema.parse(request.params).id));
+  response.json(await service.getProduct(keyParamsSchema.parse(request.params).id));
 };

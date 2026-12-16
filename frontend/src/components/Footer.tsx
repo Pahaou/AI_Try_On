@@ -15,6 +15,7 @@ export function Footer({ categories = [] }: { categories?: Named[] }) {
           {[
             { to: '/products', label: 'Tất cả sản phẩm' },
             { to: '/try-on', label: 'Thử son ảo' },
+            { to: '/tips', label: 'Beauty Tips' },
             ...categories.map(({ id, name }) => ({ to: `/products?categoryId=${id}`, label: name }))
           ].map(({ to, label }) => (
             <Link key={to} to={to} className="flex min-h-11 items-center underline-offset-4 hover:underline">{label}</Link>

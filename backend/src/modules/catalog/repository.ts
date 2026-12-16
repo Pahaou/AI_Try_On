@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../db.js';
-import type { ProductKey, ProductQuery } from './validators.js';
+import type { RecordKey } from '../../validators.js';
+import type { ProductQuery } from './validators.js';
 
 const namedSelect = { id: true, name: true, slug: true } as const;
 
@@ -63,7 +64,8 @@ export const findBrands = () =>
  * Sản phẩm có tên, thương hiệu hoặc danh mục chứa đủ mọi từ khóa, không phân biệt dấu và hoa thường.
  * shortcut: quét cả bảng và trả mọi id khớp, chuyển sang chỉ mục trigram khi catalog vượt vài nghìn sản phẩm
  */
-async function searchIds(words: string[]) {
+export async function searchProductIds(q: string) {
+  const words = q.split(/\s+/);
   const rows = await prisma.$queryRaw<{ id: string }[]>`
     SELECT p.id FROM products p
     JOIN brands b ON b.id = p.brand_id
@@ -82,7 +84,7 @@ export async function findProducts({ q, categoryId, brandId, tryOnType, featured
     brandId,
     tryOnType,
     isFeatured: featured,
-    id: q ? { in: await searchIds(q.split(/\s+/)) } : undefined
+    id: q ? { in: await searchProductIds(q) } : undefined
   };
   return prisma.$transaction([
     prisma.product.findMany({
@@ -97,5 +99,5 @@ export async function findProducts({ q, categoryId, brandId, tryOnType, featured
   ]);
 }
 
-export const findProduct = (key: ProductKey) =>
+export const findProduct = (key: RecordKey) =>
   prisma.product.findFirst({ where: { ...publicProduct, ...key }, select: productDetailSelect });

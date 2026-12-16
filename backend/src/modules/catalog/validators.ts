@@ -1,10 +1,9 @@
 import { TryOnType } from '@prisma/client';
 import { z } from 'zod';
-import { pageSchema } from '../../validators.js';
+import { pageSchema, searchSchema } from '../../validators.js';
 
 export const productQuerySchema = pageSchema.extend({
-  // PostgreSQL không nhận ký tự NUL. Chuẩn hóa NFC vì một số bàn phím gửi dấu tách rời khỏi chữ.
-  q: z.string().trim().max(100).regex(/^[^\0]*$/).normalize('NFC').optional(),
+  q: searchSchema,
   categoryId: z.uuid().optional(),
   brandId: z.uuid().optional(),
   tryOnType: z.enum(TryOnType).optional(),
@@ -13,13 +12,3 @@ export const productQuerySchema = pageSchema.extend({
 });
 
 export type ProductQuery = z.infer<typeof productQuerySchema>;
-
-/** Nhận UUID hoặc slug, vì đường dẫn trang chi tiết dùng slug. */
-export const productParamsSchema = z.object({
-  id: z.union([
-    z.uuid().transform((id) => ({ id })),
-    z.string().regex(/^[a-z0-9-]{1,200}$/).transform((slug) => ({ slug }))
-  ])
-});
-
-export type ProductKey = z.infer<typeof productParamsSchema>['id'];

@@ -1,7 +1,7 @@
 import type { ContentStatus } from '@prisma/client';
 import { HttpError } from '../../middleware/error.js';
+import type { RecordKey } from '../../validators.js';
 import { requireProduct } from '../catalog/service.js';
-import type { ProductKey } from '../catalog/validators.js';
 import * as repository from './repository.js';
 import type { ReviewContent } from './validators.js';
 
@@ -9,7 +9,7 @@ const assertFound = (found: boolean) => {
   if (!found) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy đánh giá');
 };
 
-export async function listPublished(key: ProductKey, page: number, limit: number) {
+export async function listPublished(key: RecordKey, page: number, limit: number) {
   const { id } = await requireProduct(key);
   const [rows, { _avg, _count }] = await repository.findPublished(id, page, limit);
   const items = rows.map(({ user, ...review }) => ({ ...review, authorName: user.name }));

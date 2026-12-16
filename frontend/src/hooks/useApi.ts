@@ -26,6 +26,8 @@ export function useApi<T>(url: string) {
     data: settled.data,
     error: settled.error,
     loading: settled.url !== url,
+    /** Đọc lại sau khi sửa, vẫn giữ dữ liệu đang hiện. */
+    reload: () => setAttempt((count) => count + 1),
     retry() {
       setSettled({});
       setAttempt((count) => count + 1);

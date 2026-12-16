@@ -1,7 +1,8 @@
 import { env } from '../../config/env.js';
 import { HttpError } from '../../middleware/error.js';
+import type { RecordKey } from '../../validators.js';
 import * as repository from './repository.js';
-import type { ProductKey, ProductQuery } from './validators.js';
+import type { ProductQuery } from './validators.js';
 
 const imageUrl = (storageKey: string) =>
   `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto/${storageKey}`;
@@ -21,13 +22,13 @@ export async function listProducts(query: ProductQuery) {
 }
 
 /** Sản phẩm đang bán, hoặc lỗi 404. */
-export async function requireProduct(key: ProductKey) {
+export async function requireProduct(key: RecordKey) {
   const product = await repository.findProduct(key);
   if (!product) throw new HttpError(404, 'NOT_FOUND', 'Không tìm thấy sản phẩm');
   return product;
 }
 
-export async function getProduct(key: ProductKey) {
+export async function getProduct(key: RecordKey) {
   const product = await requireProduct(key);
   return {
     ...toPublicProduct(product),

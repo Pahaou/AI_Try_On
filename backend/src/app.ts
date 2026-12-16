@@ -1,9 +1,11 @@
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
+import { adminRouter } from './modules/admin/routes.js';
 import { authRouter } from './modules/auth/routes.js';
 import { catalogRouter } from './modules/catalog/routes.js';
 import { favoritesRouter } from './modules/favorites/routes.js';
+import { postsRouter } from './modules/posts/routes.js';
 import { reviewsRouter } from './modules/reviews/routes.js';
 import { tryOnRouter } from './modules/tryon/routes.js';
 
@@ -20,6 +22,8 @@ app.use('/api/v1', catalogRouter);
 app.use('/api/v1', reviewsRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/favorites', favoritesRouter);
+app.use('/api/v1/posts', postsRouter);
 app.use('/api/v1/tryon', tryOnRouter);
+app.use('/api/v1/admin', adminRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
