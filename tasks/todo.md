@@ -1,0 +1,90 @@
+# Roadmap và công việc
+
+Mỗi giai đoạn chỉ xong khi build và kiểm thử đều qua. Lipstick làm trước tài khoản và quản trị, vì đây là chức năng cốt lõi và có rủi ro kỹ thuật cao nhất.
+
+## Giai đoạn 0: Thiết kế
+
+- [x] Kiểm tra repository và build thử trên bản sao.
+- [x] Đặc tả, kiến trúc, API, AI Engine, UI/UX.
+- [x] Schema 26 bảng, đã chạy migration và kiểm tra ràng buộc trên PostgreSQL tạm.
+- [x] Người dùng duyệt thiết kế, gồm việc chạy AI trong trình duyệt.
+
+## Giai đoạn 1: Nền tảng
+
+- [x] Khởi tạo Git.
+- [x] Sửa xung đột dependency, nâng React Router 7, Zod 4, Express 5; có lockfile.
+- [x] Sửa khai báo kiểu Vite, đọc `.env` ở thư mục gốc, cổng PostgreSQL đổi được.
+- [x] Migration đầu tiên kèm CHECK constraint; seed có `tryOnType`, `finish`, SKU.
+- [x] Tách `catalog` thành các lớp; chỉ trả trường công khai.
+- [x] Kiểm tra biến môi trường khi khởi động, xử lý lỗi chung.
+- [x] Vitest, Supertest với database thật.
+- [x] Dockerfile cho frontend, backend; Compose chạy đủ từ volume trống.
+
+Còn lại: `npm audit` báo 4 mục mức cao, đều trong công cụ dòng lệnh của Prisma 6 (`effect`, `deepmerge-ts`). Chúng không xử lý dữ liệu người dùng. Sửa dứt điểm cần nâng lên Prisma 7.
+
+## Giai đoạn 2: Lipstick Try-On
+
+- [ ] Chuẩn bị bộ ảnh đánh giá và nhãn môi.
+- [ ] `ai-engine`: nhận diện, kiểm tra chất lượng, mask môi, áp màu OKLab.
+- [ ] Đo chỉ số, so sánh có và không có OpenCV, ghi kết quả vào `docs/ai-engine.md`.
+- [ ] **Điểm dừng:** báo cáo số đo và ảnh mẫu, chờ duyệt chất lượng.
+- [ ] Trang Try-On: tải ảnh, camera, bảng màu, cường độ, trước/sau, tải về.
+- [ ] Ghi nhận phiên thử qua API.
+- [ ] Kiểm thử Playwright với camera giả lập, kiểm tra không có ảnh nào rời trình duyệt.
+
+Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son trong database.
+
+## Giai đoạn 3: Catalog và trang chủ
+
+- [ ] Design token, layout, component dùng chung.
+- [ ] Sửa trang chủ hiện có: thiếu CSS lưới sản phẩm, ô tìm kiếm chỉ lọc 12 sản phẩm đầu, nút yêu thích và giỏ hàng chưa có tác dụng.
+- [ ] Danh sách: tìm không dấu, lọc, sắp xếp, phân trang qua API.
+- [ ] Trang chi tiết: ảnh, bảng màu, SKU, thành phần, hướng dẫn.
+- [ ] Trang chủ đầy đủ các khu vực.
+
+## Giai đoạn 4: Tài khoản
+
+- [ ] Đăng ký, đăng nhập, refresh, đăng xuất, phân quyền; admin đầu tiên từ biến môi trường.
+- [ ] Quên và đặt lại mật khẩu.
+- [ ] Hồ sơ, yêu thích, đánh giá.
+
+## Giai đoạn 5: Lưu kết quả
+
+- [ ] Hộp đồng ý, tải ảnh riêng tư lên Cloudinary, URL có hạn.
+- [ ] Lịch sử, kết quả đã lưu, xóa từng mục và toàn bộ.
+- [ ] Tác vụ dọn ảnh, kiểm thử lỗi giữa chừng.
+- [ ] Xóa tài khoản.
+
+## Giai đoạn 6: Admin
+
+- [ ] Quản lý catalog và ảnh sản phẩm.
+- [ ] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips.
+- [ ] Thống kê lượt thử.
+
+## Giai đoạn 7: Mở rộng Try-On
+
+- [ ] Blush, Eyeshadow, Foundation. Mỗi loại có ngưỡng chất lượng và điểm duyệt riêng.
+
+## Giai đoạn 8: Community
+
+- [ ] Bài viết, bình luận, thích, chia sẻ kết quả, báo cáo, thông báo, kiểm duyệt.
+
+## Giai đoạn 9: Beauty Assistant
+
+- [ ] Tư vấn dựa trên catalog, kiểm thử không bịa sản phẩm.
+
+## Giai đoạn 10: Hoàn thiện
+
+- [ ] Giỏ hàng và đơn hàng, nếu nằm trong phạm vi.
+- [ ] E2E toàn hệ thống, rà soát bảo mật, hiệu năng, khả năng tiếp cận.
+
+## Quyết định cần có
+
+| Câu hỏi | Cần trước | Mặc định nếu không có ý kiến |
+|---|---|---|
+| Nguồn ảnh khuôn mặt để đánh giá? | Giai đoạn 2 | Ảnh có giấy phép mở, được duyệt trước khi dùng |
+| Dịch vụ gửi email? | Giai đoạn 4 | SMTP cấu hình qua biến môi trường |
+| Thời hạn lưu ảnh? | Giai đoạn 5 | Ảnh gốc 30 ngày, kết quả tới khi người dùng xóa |
+| Tài khoản Cloudinary? | Giai đoạn 5 | Không có mặc định, cần API key |
+| Chatbot dùng mô hình ngôn ngữ nào? | Giai đoạn 9 | Không có mặc định, cần chọn nhà cung cấp |
+| Có làm giỏ hàng và đặt hàng không? | Giai đoạn 10 | Chỉ giữ bảng trong database |

@@ -1,0 +1,61 @@
+# AI Beauty Virtual Try-On
+
+Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh hoặc bật camera và thử màu trực tiếp trên khuôn mặt bằng Computer Vision.
+
+## Trạng thái
+
+Đã xong Giai đoạn 1 (nền tảng). Tiếp theo là Lipstick Try-On.
+
+| Phần | Đã có | Chưa có |
+|---|---|---|
+| Frontend | Trang chủ đọc sản phẩm từ API, trang chọn ảnh | Các trang còn lại, AI, đăng nhập |
+| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc) | Auth, try-on, admin, community |
+| Database | 26 bảng, migration, seed mẫu | |
+| AI Engine | Thiết kế | Toàn bộ mã nguồn |
+| Docker | Frontend, backend, PostgreSQL | |
+
+## Chạy bằng Docker
+
+1. Sao chép `.env.example` thành `.env`, thay `replace-with-local-secret` ở **cả hai** dòng `POSTGRES_PASSWORD` và `DATABASE_URL` bằng cùng một mật khẩu.
+2. Chạy `docker compose up --build`.
+3. Mở http://localhost:5173.
+
+## Phát triển
+
+Cần Node.js 24 và file `.env` như trên.
+
+```bash
+docker compose up -d postgres
+npm install
+npm run db:setup       # tạo Prisma client, migration, seed
+npm run dev:backend    # http://localhost:3000/api/v1
+npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
+```
+
+| Lệnh | Tác dụng |
+|---|---|
+| `npm test` | Test API và database. Tự xóa và tạo lại database có hậu tố `_test` |
+| `npm run typecheck` | Kiểm tra kiểu backend, gồm cả seed và test |
+| `npm run build` | Build frontend và backend |
+| `npm run db:migrate --workspace backend` | Tạo migration sau khi sửa schema |
+
+Đổi `POSTGRES_PASSWORD` sau lần chạy đầu không có tác dụng, vì PostgreSQL chỉ đọc nó khi tạo volume.
+
+## Công nghệ
+
+- Web: React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Zustand.
+- API: Node.js, Express, TypeScript, REST, JWT, Prisma.
+- Database: PostgreSQL.
+- AI: MediaPipe Face Landmarker, OpenCV, Canvas API, chạy trong trình duyệt.
+- Ảnh: Cloudinary.
+- Triển khai: Docker Compose.
+
+## Tài liệu
+
+- [Yêu cầu chức năng](docs/requirements.md)
+- [Kiến trúc](docs/architecture.md)
+- [Database](docs/database.md)
+- [API](docs/api.md)
+- [AI Engine](docs/ai-engine.md)
+- [UI/UX](docs/ui-ux.md)
+- [Roadmap và công việc](tasks/todo.md)

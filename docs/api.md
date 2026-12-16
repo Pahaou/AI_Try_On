@@ -1,0 +1,135 @@
+# REST API
+
+## Quy ước
+
+- Tiền tố `/api/v1`, JSON camelCase, ID là UUID, giá tiền trả dạng chuỗi.
+- Danh sách: nhận `page` và `limit` (tối đa 48), trả `{ items, page, limit, total }`.
+- Đăng nhập: header `Authorization: Bearer <accessToken>`.
+- Lỗi: `{ "error": { "code", "message", "details?" } }`.
+
+| HTTP | Mã lỗi |
+|---|---|
+| 400 | `VALIDATION_ERROR` |
+| 401 | `UNAUTHENTICATED` |
+| 403 | `FORBIDDEN`, `CONSENT_REQUIRED` |
+| 404 | `NOT_FOUND` |
+| 409 | `CONFLICT` |
+| 413, 415 | `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA` |
+| 429 | `RATE_LIMITED` |
+| 500, 503 | `INTERNAL_ERROR`, `STORAGE_UNAVAILABLE` |
+
+Tài nguyên riêng tư của người khác trả 404, không trả 403, để không lộ sự tồn tại.
+
+Cột Quyền: K là khách, U là USER, A là ADMIN.
+
+## Authentication
+
+| Endpoint | Quyền | Body hoặc kết quả |
+|---|---|---|
+| `POST /auth/register` | K | `{email, password, name}` → 201 `{user, accessToken}` và cookie |
+| `POST /auth/login` | K | `{email, password}` → `{user, accessToken}` và cookie |
+| `POST /auth/refresh` | Cookie | → `{accessToken}`, xoay cookie |
+| `POST /auth/logout` | Cookie | 204 |
+| `POST /auth/password/forgot` | K | `{email}` → luôn 202 |
+| `POST /auth/password/reset` | K | `{token, password}` → 204 |
+| `GET /auth/profile` | U | `{id, email, name, roles}` |
+| `PATCH /auth/profile` | U | `{name}` |
+| `PUT /auth/password` | U | `{currentPassword, newPassword}` → 204 |
+| `DELETE /auth/profile` | U | `{password}` → 204 |
+
+Đăng nhập, đăng ký và quên mật khẩu bị giới hạn tần suất theo IP.
+
+## Catalog
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET /products` | K | `q, categoryId, brandId, tryOnType, featured, sort=newest\|price_asc\|price_desc` |
+| `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn, điểm đánh giá |
+| `GET /products/:id/shades` | K | `[{id, code, name, hexColor, finish, coverage}]` |
+| `GET /products/:id/reviews` | K | Chỉ đánh giá đã duyệt |
+| `GET /categories`, `GET /brands` | K | |
+
+Ảnh trả về dạng `url`, không trả `storageKey`. Không trả `deletedAt` hay trạng thái nội bộ.
+
+## Virtual Try-On
+
+Việc nhận diện và tô màu chạy trong trình duyệt, nên API chỉ ghi nhận phiên và lưu ảnh khi được đồng ý.
+
+| Endpoint | Quyền | Mô tả |
+|---|---|---|
+| `POST /tryon/sessions` | K | `{shadeId}` → 201 `{id, status: "PROCESSING"}`. Server tự suy ra sản phẩm, từ chối màu ngừng bán |
+| `PATCH /tryon/sessions/:id` | K | `{status: "SUCCEEDED", durationMs, metadata}` hoặc `{status: "FAILED", errorCode}`. Chỉ đổi được một lần |
+| `PUT /tryon/sessions/:id/consent` | U | `{storeInput, storeResult, consentVersion}` |
+| `PUT /tryon/sessions/:id/input` | U | Body nhị phân, tối đa 10 MB. Cần `storeInput` |
+| `POST /tryon/sessions/:id/results?intensity=0.6` | U | Body nhị phân, tối đa 5 MB. Cần `storeResult` |
+| `GET /tryon/sessions` | U | Lịch sử của tôi |
+| `GET /tryon/sessions/:id` | U | Chi tiết phiên và kết quả |
+| `DELETE /tryon/sessions/:id` | U | Xóa một phiên và ảnh |
+| `DELETE /tryon/sessions` | U | Xóa toàn bộ lịch sử và ảnh |
+| `GET /tryon/results` | U | Kết quả đã lưu, kèm `imageUrl` có hạn 5 phút |
+| `DELETE /tryon/results/:id` | U | Xóa một kết quả |
+
+Ảnh nhận `image/jpeg`, `image/png`, `image/webp`, kiểm tra bằng chữ ký file chứ không tin header. Phiên tạo khi đã đăng nhập chỉ chủ sở hữu được sửa.
+
+Tương ứng với endpoint trong yêu cầu ban đầu:
+
+| Yêu cầu | Thiết kế |
+|---|---|
+| `/api/tryon/upload` | `PUT .../input` và `POST .../results` |
+| `/api/tryon/process` | Chạy ở client; trạng thái báo qua `PATCH /tryon/sessions/:id` |
+| `/api/tryon/:id` | `GET /tryon/sessions/:id` |
+
+## Yêu thích và đánh giá
+
+| Endpoint | Quyền |
+|---|---|
+| `GET /favorites`, `PUT /favorites/:productId`, `DELETE /favorites/:productId` | U |
+| `POST /reviews` `{productId, rating, body?}` | U |
+| `PATCH /reviews/:id`, `DELETE /reviews/:id` | Chủ sở hữu |
+
+Sửa đánh giá sẽ đưa về trạng thái chờ duyệt.
+
+## Thông báo
+
+`GET /notifications`, `PATCH /notifications/:id` `{read: true}`. Quyền U.
+
+## Community
+
+| Endpoint | Quyền |
+|---|---|
+| `GET /posts?kind=ARTICLE\|COMMUNITY`, `GET /posts/:id` | K |
+| `POST /posts` `{body, title?, tryOnResultId?}` | U |
+| `PATCH /posts/:id`, `DELETE /posts/:id` | Chủ sở hữu |
+| `GET /posts/:id/comments` | K |
+| `POST /posts/:id/comments` `{body}` | U |
+| `DELETE /comments/:id` | Chủ sở hữu |
+| `PUT /posts/:id/like`, `DELETE /posts/:id/like` | U |
+| `POST /reports` `{postId \| commentId \| reviewId, reason}` | U |
+
+`tryOnResultId` phải thuộc người đăng.
+
+## Beauty Assistant
+
+`POST /assistant/messages` `{messages: [{role, content}]}` → `{reply, products: [...]}`. Quyền K, có giới hạn tần suất và độ dài. Hội thoại không được lưu.
+
+## Admin
+
+Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`.
+
+| Endpoint | Mô tả |
+|---|---|
+| `GET /admin/dashboard?from&to` | Số liệu tổng quan và thống kê thử |
+| `GET, POST /admin/products`, `GET, PATCH, DELETE /admin/products/:id` | `DELETE` là lưu trữ |
+| `POST /admin/products/:id/shades`, `PATCH /admin/shades/:id` | Ngừng bán bằng `isActive: false` |
+| `POST /admin/products/:id/variants`, `PATCH /admin/variants/:id` | |
+| `POST /admin/products/:id/images`, `PATCH, DELETE /admin/images/:id` | Body nhị phân khi tạo |
+| `GET, POST, PATCH, DELETE /admin/categories`, `/admin/brands` | 409 nếu còn sản phẩm |
+| `GET /admin/users`, `PATCH /admin/users/:id` | `{status?, roles?}`, không áp dụng cho chính mình |
+| `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Duyệt hoặc ẩn |
+| `GET, POST /admin/posts`, `PATCH, DELETE /admin/posts/:id` | Gồm soạn Beauty Tips |
+| `PATCH /admin/comments/:id` | Ẩn hoặc hiện |
+| `GET /admin/reports`, `PATCH /admin/reports/:id` | |
+
+## Giỏ hàng và đơn hàng
+
+Chưa thiết kế endpoint, chờ chốt phạm vi.
