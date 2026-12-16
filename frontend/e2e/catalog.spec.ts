@@ -47,8 +47,11 @@ test('tìm không dấu, lọc, sắp xếp và giữ trạng thái trên URL', 
   await expect(page.getByRole('status')).toHaveText('6 sản phẩm');
   await expect(page.getByRole('searchbox')).toHaveValue('');
 
+  // Mọi sản phẩm mẫu đều thử được, nên kiểm tra thêm bộ lọc có tới API
+  const filtered = page.waitForRequest(/\/products\?.*tryOn=true/);
   await page.getByLabel('Có thể thử ảo').check();
-  await expect(page.getByRole('status')).toHaveText('3 sản phẩm');
+  await filtered;
+  await expect(page.getByRole('status')).toHaveText('6 sản phẩm');
 });
 
 test('phân trang', async ({ page }) => {
@@ -73,10 +76,14 @@ test('chi tiết sản phẩm: chọn màu, phiên bản và thử đúng màu �
   await page.getByRole('link', { name: 'Thử màu Nâu gốm' }).click();
   await expect(page.getByRole('radio', { name: 'Nâu gốm' })).toBeChecked();
 
-  // Loại chưa hỗ trợ thì không có nút thử; giá khác nhau theo dung tích
+  // Sản phẩm không hỗ trợ thử ảo thì không có nút thử; giá khác nhau theo dung tích
+  await page.route('**/api/v1/products/kem-nen-lua-mong-nhe', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), tryOnType: null } });
+  });
   await page.goto('/products/kem-nen-lua-mong-nhe');
   await expect(page.getByRole('row')).toHaveCount(3);
-  await expect(page.getByRole('link', { name: /^Thử màu/ })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: /^Thử màu/ })).toHaveCount(0);
 
   await page.goto('/products/khong-co');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy sản phẩm' })).toBeVisible();

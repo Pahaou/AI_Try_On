@@ -49,7 +49,7 @@ export function Header({ categories = [] }: { categories?: Named[] }) {
           )}
           {user?.roles.includes('ADMIN') && link('/admin', 'Quản trị', pathname.startsWith('/admin'))}
           {ready && (user ? link('/profile', 'Tài khoản', pathname === '/profile') : link('/login', 'Đăng nhập', pathname === '/login'))}
-          <Link to="/try-on" className="button primary mt-3 lg:mt-0">Thử son ảo</Link>
+          <Link to="/try-on" className="button primary mt-3 lg:mt-0">Thử màu ảo</Link>
         </nav>
       </div>
     </header>

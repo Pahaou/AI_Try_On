@@ -11,8 +11,7 @@ type SampleProduct = {
   description: string;
   usageInstructions: string;
   price: string;
-  /** Chỉ điền khi AI Engine đã hỗ trợ loại đó; hiện mới có LIPSTICK */
-  tryOnType?: TryOnType;
+  tryOnType: TryOnType;
   isFeatured?: boolean;
   finish: ShadeFinish;
   coverage: string;
@@ -60,6 +59,7 @@ export const sampleProducts: SampleProduct[] = [
     description: 'Kem nền kết cấu lỏng, che phủ vừa phải và để lộ kết cấu da tự nhiên.',
     usageInstructions: 'Chấm năm điểm trên mặt rồi tán từ giữa ra ngoài bằng mút ẩm.',
     price: '450000',
+    tryOnType: 'FOUNDATION',
     finish: 'SATIN',
     coverage: '0.55',
     skuPrefix: 'KNL',
@@ -80,6 +80,7 @@ export const sampleProducts: SampleProduct[] = [
     description: 'Phấn mắt đơn sắc tông ấm, hạt mịn và dễ tán.',
     usageInstructions: 'Dùng cọ mềm tán lớp mỏng lên bầu mắt, thêm lớp ở đuôi mắt để tạo chiều sâu.',
     price: '190000',
+    tryOnType: 'EYESHADOW',
     finish: 'SHIMMER',
     coverage: '0.60',
     skuPrefix: 'PMH',
@@ -99,6 +100,7 @@ export const sampleProducts: SampleProduct[] = [
     description: 'Má hồng dạng kem, tan vào da và cho màu ửng nhẹ.',
     usageInstructions: 'Chấm hai điểm lên gò má rồi dùng đầu ngón tay tán về phía thái dương.',
     price: '280000',
+    tryOnType: 'BLUSH',
     isFeatured: true,
     finish: 'SATIN',
     coverage: '0.45',

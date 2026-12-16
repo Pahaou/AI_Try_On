@@ -8,7 +8,7 @@ type Outcome =
 
 /**
  * Ghi nhận một lượt thử: chỉ gồm mã màu và kết quả, không có ảnh.
- * Dữ liệu này chỉ để thống kê nên lỗi mạng ở đây không được làm hỏng việc thử son.
+ * Dữ liệu này chỉ để thống kê nên lỗi mạng ở đây không được làm hỏng việc thử màu.
  */
 export function startSession(shadeId: string) {
   const session = api.post<{ id: string }>('/tryon/sessions', { shadeId });

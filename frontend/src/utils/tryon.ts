@@ -1,6 +1,17 @@
+import type { MakeupType } from '@beauty-tryon/ai-engine';
 import type { Product } from '../types/catalog';
 
-// AI Engine mới hỗ trợ son; thêm loại khác ở Giai đoạn 7
-export const canTryOn = ({ tryOnType, shades }: Product) => tryOnType === 'LIPSTICK' && shades.length > 0;
+/** Theo thứ tự hiển thị. */
+export const TRY_ON_TYPE: Record<MakeupType, string> = {
+  LIPSTICK: 'Son',
+  BLUSH: 'Má hồng',
+  EYESHADOW: 'Phấn mắt',
+  FOUNDATION: 'Kem nền'
+};
+
+export type TryOnProduct = Product & { tryOnType: MakeupType };
+
+export const canTryOn = (product: Product): product is TryOnProduct =>
+  product.tryOnType !== null && product.shades.length > 0;
 
 export const tryOnPath = (shadeId: string) => `/try-on?shade=${shadeId}`;

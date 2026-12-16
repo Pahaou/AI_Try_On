@@ -5,6 +5,7 @@ import { FACE_FILE } from './fixtures';
 const before = (page: Page) => page.getByRole('img', { name: 'Ảnh gốc' });
 const after = (page: Page) => page.getByRole('img', { name: /^Ảnh sau khi thử màu/ });
 const compare = (page: Page) => page.getByRole('slider', { name: 'So sánh trước và sau' });
+const shades = (page: Page) => page.getByRole('group', { name: /^Màu:/ }).getByRole('radio');
 const upload = (page: Page, file: Parameters<ReturnType<Page['locator']>['setInputFiles']>[0]) =>
   page.locator('input[type=file]').setInputFiles(file);
 
@@ -42,7 +43,7 @@ function watch(page: Page) {
   return seen;
 }
 
-test('thử son từ ảnh tải lên, không gửi ảnh ra khỏi trình duyệt', async ({ page }) => {
+test('thử màu từ ảnh tải lên, không gửi ảnh ra khỏi trình duyệt', async ({ page }) => {
   const seen = watch(page);
   await page.goto('/try-on');
   await expect(page.getByRole('button', { name: 'Tải ảnh về' })).toBeDisabled();
@@ -60,7 +61,7 @@ test('thử son từ ảnh tải lên, không gửi ảnh ra khỏi trình duy�
   const image = () => after(page).evaluate((c: HTMLCanvasElement) => c.toDataURL());
   const first = await image();
   const secondFinished = page.waitForResponse((r) => r.request().method() === 'PATCH');
-  const secondShade = page.getByRole('radio').nth(1);
+  const secondShade = shades(page).nth(1);
   const name = await secondShade.evaluate((input: HTMLInputElement) => input.labels![0].textContent!.trim());
   await page.getByText(name, { exact: true }).click();
   await expect(secondShade).toBeChecked();
@@ -71,7 +72,7 @@ test('thử son từ ảnh tải lên, không gửi ảnh ra khỏi trình duy�
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Tải ảnh về' }).click();
   const download = await downloading;
-  expect(download.suggestedFilename()).toMatch(/^thu-son-[a-z0-9-]+\.jpg$/);
+  expect(download.suggestedFilename()).toMatch(/^thu-mau-[a-z0-9-]+\.jpg$/);
   expect((await readFile(await download.path())).subarray(0, 2).toString('hex')).toBe('ffd8');
 
   // Độ đậm 0 phải trả lại đúng ảnh gốc
@@ -88,6 +89,49 @@ test('thử son từ ảnh tải lên, không gửi ảnh ra khỏi trình duy�
     { url: finishUrl, method: 'PATCH', body: { status: 'SUCCEEDED', metadata: { source: 'UPLOAD' } } }
   ]);
   expect(seen.errors).toEqual([]);
+});
+
+test('đổi loại trang điểm trên cùng một ảnh, mỗi loại tô đúng vùng', async ({ page }) => {
+  const seen = watch(page);
+  await page.goto('/try-on');
+  await upload(page, FACE_FILE);
+  await expect(compare(page)).toBeVisible();
+
+  // Vùng thay đổi, tính theo tỷ lệ chiều cao ảnh. Trên ảnh vẽ: khóe mắt ở 0,45, miệng ở 0,67.
+  const changedRange = async () => {
+    const original = await before(page).elementHandle();
+    return after(page).evaluate((canvas, other) => {
+      const { width, height } = canvas as HTMLCanvasElement;
+      const read = (c: HTMLCanvasElement) => new Uint32Array(c.getContext('2d')!.getImageData(0, 0, width, height).data.buffer);
+      const [a, b] = [read(canvas as HTMLCanvasElement), read(other as HTMLCanvasElement)];
+      const rows = a.reduce<number[]>((found, pixel, i) => (pixel === b[i] ? found : [...found.slice(0, 1), Math.floor(i / width)]), []);
+      return [rows[0] / height, rows[1] / height];
+    }, original);
+  };
+  const regions = {
+    'Má hồng': [0.45, 0.65],
+    'Phấn mắt': [0.36, 0.46],
+    'Kem nền': [0.15, 0.8],
+    Son: [0.6, 0.75]
+  } as const;
+  for (const [type, [top, bottom]] of Object.entries(regions)) {
+    await page.getByRole('group', { name: 'Loại trang điểm' }).getByText(type, { exact: true }).click();
+    await expect(page.getByRole('radio', { name: type, exact: true })).toBeChecked();
+    await expect(async () => {
+      const [first, last] = await changedRange();
+      expect(first, type).toBeGreaterThan(top);
+      expect(last, type).toBeLessThan(bottom);
+    }).toPass({ timeout: 10_000 });
+    await expect(page.getByText('hãy thử trực tiếp trên da')).toBeVisible({ visible: type === 'Kem nền' });
+  }
+  // Đổi loại không phải phân tích lại ảnh
+  expect(seen.bodies.filter(({ body }) => (body as { durationMs?: number }).durationMs !== undefined)).toHaveLength(1);
+  expect(seen.errors).toEqual([]);
+
+  // Mở thẳng từ một màu kem nền
+  await page.goto('/products/kem-nen-lua-mong-nhe');
+  await page.getByRole('main').getByRole('link', { name: /^Thử màu/ }).click();
+  await expect(page.getByRole('radio', { name: 'Kem nền', exact: true })).toBeChecked();
 });
 
 test('báo lỗi rõ ràng và không hiện kết quả khi ảnh không dùng được', async ({ page }) => {
@@ -172,14 +216,14 @@ test.describe('camera', () => {
   });
 });
 
-test('danh sách son: lỗi, thử lại và trống', async ({ page }) => {
+test('danh sách sản phẩm: lỗi, thử lại và trống', async ({ page }) => {
   await page.route('**/api/v1/products*', (route) => route.fulfill({ status: 500, json: {} }));
   await page.goto('/try-on');
-  await expect(page.getByRole('alert')).toContainText('Chưa tải được danh sách son');
+  await expect(page.getByRole('alert')).toContainText('Chưa tải được danh sách sản phẩm');
   await page.unroute('**/api/v1/products*');
   await page.route('**/api/v1/products*', (route) => route.fulfill({ json: { items: [] } }));
   await page.getByRole('button', { name: 'Thử lại' }).click();
-  await expect(page.getByText('Hiện chưa có màu son nào hỗ trợ thử ảo.')).toBeVisible();
+  await expect(page.getByText('Hiện chưa có sản phẩm nào hỗ trợ thử ảo.')).toBeVisible();
 });
 
 test('dùng được hoàn toàn bằng bàn phím', async ({ page }) => {
@@ -188,21 +232,25 @@ test('dùng được hoàn toàn bằng bàn phím', async ({ page }) => {
   await expect(compare(page)).toBeVisible();
 
   const focused: string[] = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     await page.keyboard.press('Tab');
     focused.push(await page.evaluate(() => {
       const element = document.activeElement as HTMLInputElement;
       return element.type || element.tagName;
     }));
   }
-  expect(focused).toEqual(['range', 'file', 'button', 'select-one', 'radio', 'range']);
+  expect(focused).toEqual(['range', 'file', 'button', 'radio', 'select-one', 'radio', 'range']);
 
   await compare(page).focus();
   await page.keyboard.press('ArrowRight');
   await expect(compare(page)).toHaveValue('51');
-  await page.getByRole('radio', { checked: true }).focus();
+  await shades(page).first().focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('radio').nth(1)).toBeChecked();
+  await expect(shades(page).nth(1)).toBeChecked();
+  await page.getByRole('radio', { name: 'Son', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Má hồng', exact: true })).toBeChecked();
+  await expect(shades(page)).toHaveCount(3);
 });
 
 for (const width of [320, 375, 768, 1280]) {

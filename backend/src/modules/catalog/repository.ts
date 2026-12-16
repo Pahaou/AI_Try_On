@@ -77,12 +77,13 @@ export async function searchProductIds(q: string) {
   return rows.map(({ id }) => id);
 }
 
-export async function findProducts({ q, categoryId, brandId, tryOnType, featured, sort, page, limit }: ProductQuery) {
+export async function findProducts({ q, categoryId, brandId, tryOnType, tryOn, featured, sort, page, limit }: ProductQuery) {
   const where: Prisma.ProductWhereInput = {
     ...publicProduct,
     category: categoryId ? { OR: [{ id: categoryId }, { parentId: categoryId }] } : undefined,
     brandId,
     tryOnType,
+    NOT: tryOn === undefined ? undefined : { tryOnType: tryOn ? null : { not: null } },
     isFeatured: featured,
     id: q ? { in: await searchProductIds(q) } : undefined
   };

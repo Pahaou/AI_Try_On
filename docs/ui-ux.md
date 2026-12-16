@@ -54,7 +54,7 @@ Beauty Assistant là một khung mở từ góc màn hình, không phải trang 
 ```text
 Desktop                                      Mobile
 ┌──────────────────────────┬─────────────┐   ┌───────────────┐
-│                          │ Sản phẩm    │   │               │
+│                          │ Loại, SP    │   │               │
 │   Ảnh hoặc camera        │ Tên màu     │   │ Ảnh / camera  │
 │                          │ ○ ○ ● ○ ○   │   │     │↔│       │
 │        │ ↔ │             │ Cường độ    │   ├───────────────┤
@@ -73,7 +73,8 @@ Desktop                                      Mobile
 | Có kết quả | Thanh so sánh, bảng màu, cường độ, tải, lưu |
 | Lỗi | Ảnh gốc, lý do, cách khắc phục, nút thử lại |
 
-- Nền quanh ảnh là màu trung tính, không ngả hồng, để không đánh lừa cảm nhận màu son.
+- Nền quanh ảnh là màu trung tính, không ngả hồng, để không đánh lừa cảm nhận màu.
+- Loại trang điểm (son, má hồng, phấn mắt, kem nền) là nhóm radio phía trên sản phẩm. Đổi loại giữ nguyên ảnh, không phân tích lại.
 - Bảng màu là nhóm radio có tên màu, không chỉ phân biệt bằng màu.
 - Thanh cường độ và thanh trước/sau dùng `input type="range"` để có sẵn hỗ trợ bàn phím và trình đọc màn hình.
 - Bấm Lưu khi chưa đăng nhập sẽ mở hộp đăng nhập và giữ nguyên kết quả đang xem.

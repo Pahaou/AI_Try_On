@@ -43,7 +43,7 @@ Giới hạn theo IP: 10 lần sai mật khẩu mỗi 15 phút, 20 lần đăng 
 
 | Endpoint | Quyền | Ghi chú |
 |---|---|---|
-| `GET /products` | K | `q, categoryId, brandId, tryOnType, featured, sort=newest\|price_asc\|price_desc`. `q` tìm trong tên, thương hiệu và danh mục, không phân biệt dấu. `categoryId` gồm cả danh mục con |
+| `GET /products` | K | `q, categoryId, brandId, tryOnType, tryOn, featured, sort=newest\|price_asc\|price_desc`. `q` tìm trong tên, thương hiệu và danh mục, không phân biệt dấu. `categoryId` gồm cả danh mục con. `tryOn=true` lấy mọi sản phẩm thử ảo được, `tryOnType` lấy một loại |
 | `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn. Mỗi SKU có `price` đã tính và `inStock`, không có số tồn kho |
 | `GET /products/:id/shades` | K | `[{id, code, name, hexColor, finish, coverage}]` |
 | `GET /products/:id/reviews` | K | Chỉ đánh giá đã duyệt. Danh sách có thêm `averageRating`, mỗi mục có `authorName` |

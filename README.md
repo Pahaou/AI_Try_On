@@ -4,14 +4,14 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 ## Trạng thái
 
-Đã có nền tảng, thử son ảo, catalog, trang chủ, tài khoản (Giai đoạn 1 đến 4) và khu vực quản trị (Giai đoạn 6, trừ ảnh sản phẩm). Còn lại ở [roadmap](tasks/todo.md).
+Đã có nền tảng, thử son, má hồng, phấn mắt và kem nền (Giai đoạn 2, 7), catalog, trang chủ, tài khoản (Giai đoạn 1, 3, 4) và khu vực quản trị (Giai đoạn 6, trừ ảnh sản phẩm). Còn lại ở [roadmap](tasks/todo.md).
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử son bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá, Beauty Tips, khu vực quản trị | Lưu kết quả, tải ảnh sản phẩm, cộng đồng |
+| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử màu bằng ảnh tải lên hoặc ảnh chụp từ camera, tài khoản, yêu thích, đánh giá, Beauty Tips, khu vực quản trị | Lưu kết quả, tải ảnh sản phẩm, cộng đồng |
 | Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, xác thực, yêu thích, đánh giá, Beauty Tips và các API quản trị | Lưu kết quả, tải ảnh sản phẩm, community |
 | Database | 26 bảng, migration, seed mẫu | |
-| AI Engine | Lipstick. Blush, Eyeshadow, Foundation đã duyệt | Đưa ba loại mới lên website, phát hiện vùng bị che |
+| AI Engine | Lipstick, Blush, Eyeshadow, Foundation | Thử nhiều loại cùng lúc, phát hiện vùng bị che |
 | Docker | Frontend, backend, PostgreSQL, hộp thư giả Mailpit | |
 
 ## Chạy bằng Docker

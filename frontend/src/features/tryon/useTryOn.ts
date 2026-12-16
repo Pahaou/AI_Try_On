@@ -45,7 +45,7 @@ export function useTryOn(shadeId: string) {
     try {
       setStage({ step: 'working', label: 'Đang tải bộ nhận diện khuôn mặt. Lần đầu có thể mất một lúc.', photo });
       const engine = await loadEngine();
-      if (isCurrent()) setStage({ step: 'working', label: 'Đang tìm vùng môi.', photo });
+      if (isCurrent()) setStage({ step: 'working', label: 'Đang tìm khuôn mặt.', photo });
       await nextPaint();
       const start = performance.now();
       const analysis = await engine.analyze(photo.bitmap);

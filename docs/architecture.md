@@ -135,14 +135,14 @@ Trình duyệt chỉ cho dùng camera trên HTTPS hoặc `localhost`. Thử bằ
 | Unit | Vitest | Màu, mask, service |
 | API và database | Vitest, Supertest, PostgreSQL thật | Auth, phân quyền, ràng buộc, upload |
 | AI | Vitest, Playwright | Chỉ số trong ai-engine.md trên bộ ảnh mẫu |
-| E2E và responsive | Playwright | Luồng thử son với camera giả lập, ba kích thước màn hình |
+| E2E và responsive | Playwright | Luồng thử màu với camera giả lập, ba kích thước màn hình |
 
 ## Rủi ro kỹ thuật
 
 | Rủi ro | Mức | Cách xử lý |
 |---|---|---|
 | Viền môi lệch khi nghiêng mặt, có râu, tay hoặc tóc che | Cao | Prototype trước tiên, từ chối ảnh ngoài ngưỡng, đo IoU |
-| Màu trên màn hình khác son thật | Cao | Lưu `finish` và `coverage` theo từng màu, ghi chú cho người dùng, hiệu chỉnh với ảnh swatch thật |
+| Màu trên màn hình khác sản phẩm thật | Cao | Lưu `finish` và `coverage` theo từng màu, ghi chú cho người dùng, hiệu chỉnh với ảnh swatch thật |
 | Chất lượng không đều giữa các tông da | Cao | Báo cáo chỉ số riêng từng nhóm tông da, không chỉ số trung bình |
 | Thiết bị yếu hoặc khác biệt trình duyệt | Trung bình | Giảm độ phân giải camera, chuyển CPU khi GPU lỗi, kiểm thử Safari iOS |
 | Model và WASM nặng ở lần tải đầu | Trung bình | Chỉ tải khi vào trang thử, tự host, cache dài hạn, hiện tiến độ |

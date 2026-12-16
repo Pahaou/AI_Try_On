@@ -1,4 +1,4 @@
-import type { ShadeFinish } from '@beauty-tryon/ai-engine';
+import type { MakeupType, ShadeFinish } from '@beauty-tryon/ai-engine';
 
 /** Danh mục hoặc thương hiệu. */
 export type Named = { id: string; name: string; slug: string };
@@ -18,7 +18,7 @@ export type Product = {
   slug: string;
   description: string;
   price: string;
-  tryOnType: 'LIPSTICK' | 'BLUSH' | 'EYESHADOW' | 'FOUNDATION' | null;
+  tryOnType: MakeupType | null;
   category: Named;
   brand: Named;
   shades: Shade[];

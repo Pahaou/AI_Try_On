@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { CheckField, Field, SelectField, TextAreaField } from '../../components/Field';
 import { useSubmit } from '../../hooks/useSubmit';
 import type { AdminProduct, TaxonomyRow } from '../../types/admin';
-import { PRODUCT_STATUS, toOptions, TRY_ON_TYPE } from './labels';
+import { TRY_ON_TYPE } from '../../utils/tryon';
+import { PRODUCT_STATUS, toOptions } from './labels';
 import { NameAndSlug } from './NameAndSlug';
 import { SaveBar } from './SaveBar';
 

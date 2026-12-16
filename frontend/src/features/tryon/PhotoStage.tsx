@@ -22,7 +22,7 @@ export function PhotoStage({ tryOn, layer, shadeName }: Props) {
   }, [stage.step]);
 
   return (
-    <section aria-label="Ảnh thử son" className="min-w-0">
+    <section aria-label="Ảnh thử màu" className="min-w-0">
       <div
         ref={container}
         tabIndex={-1}
@@ -31,7 +31,7 @@ export function PhotoStage({ tryOn, layer, shadeName }: Props) {
         {stage.step === 'start' && (
           <div className="flex max-w-md flex-col items-center gap-6 p-6 text-center">
             <h2 className="font-display text-2xl">Bắt đầu với một bức ảnh</h2>
-            <p>Chụp thẳng mặt, đủ sáng, không có gì che môi.</p>
+            <p>Chụp thẳng mặt, đủ sáng, không có gì che mặt.</p>
             <SourceButtons tryOn={tryOn} uploadLabel="Tải ảnh lên" />
             <p className="text-sm text-muted">Ảnh được xử lý ngay trên thiết bị của bạn, không gửi đi đâu.</p>
           </div>
@@ -72,7 +72,7 @@ export function PhotoStage({ tryOn, layer, shadeName }: Props) {
       {/* Vùng thông báo luôn có mặt để trình đọc màn hình nhận ra thay đổi */}
       <p role="status" className="sr-only">
         {stage.step === 'working' && stage.label}
-        {stage.step === 'ready' && 'Đã tô màu son lên ảnh.'}
+        {stage.step === 'ready' && 'Đã tô màu lên ảnh.'}
       </p>
       {stage.step === 'ready' && (
         <div className="mt-4">

@@ -14,7 +14,7 @@ export function Footer({ categories = [] }: { categories?: Named[] }) {
         <nav aria-label="Liên kết cuối trang" className="grid grid-cols-2 gap-x-10 text-sm">
           {[
             { to: '/products', label: 'Tất cả sản phẩm' },
-            { to: '/try-on', label: 'Thử son ảo' },
+            { to: '/try-on', label: 'Thử màu ảo' },
             { to: '/tips', label: 'Beauty Tips' },
             ...categories.map(({ id, name }) => ({ to: `/products?categoryId=${id}`, label: name }))
           ].map(({ to, label }) => (

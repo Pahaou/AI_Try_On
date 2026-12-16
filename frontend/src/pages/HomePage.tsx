@@ -72,7 +72,7 @@ function Tips() {
 }
 
 function Hero() {
-  const { data, loading } = useApi<ProductList>('/products?tryOnType=LIPSTICK&limit=6');
+  const { data, loading } = useApi<ProductList>('/products?tryOn=true&limit=6');
   // Xoay vòng qua các sản phẩm để các màu hiện ra đa dạng
   const shades = Array.from({ length: HERO_SHADES }, (_, round) => data?.items.flatMap(({ shades }) => shades[round] ?? []) ?? [])
     .flat()
@@ -83,10 +83,10 @@ function Hero() {
       <div>
         <h1 className="text-balance font-display text-5xl leading-[1.15] lg:text-6xl lg:leading-[1.15]">Tìm sắc màu thật là bạn.</h1>
         <p className="mt-5 max-w-md leading-relaxed">
-          Chọn một màu son và xem ngay trên ảnh của bạn, trước khi quyết định.
+          Thử son, má hồng, phấn mắt và kem nền ngay trên ảnh của bạn, trước khi quyết định.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/try-on" className="button primary">Thử son ảo</Link>
+          <Link to="/try-on" className="button primary">Thử màu ảo</Link>
           <Link to="/products" className="button secondary">Xem sản phẩm</Link>
         </div>
       </div>

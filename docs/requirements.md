@@ -57,7 +57,7 @@ Tiêu chí nghiệm thu:
 - Nhận diện thất bại thì hiện lý do và cách khắc phục, không hiện ảnh kết quả.
 - Không có request mạng nào chứa ảnh trước khi người dùng bấm lưu.
 
-Thứ tự: Lipstick trước. Blush, Eyeshadow, Foundation làm sau khi Lipstick đạt ngưỡng chất lượng trong [ai-engine.md](ai-engine.md).
+Hỗ trợ Lipstick, Blush, Eyeshadow và Foundation, mỗi lần một loại. Kết quả đo và giới hạn ở [ai-engine.md](ai-engine.md).
 
 ## Module 5: AI Beauty Assistant
 

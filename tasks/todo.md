@@ -70,7 +70,9 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 - [x] Engine: mask và cách bám màu cho Blush, Eyeshadow, Foundation; bộ đo và test cho từng loại.
 - [x] **Điểm duyệt:** người dùng duyệt cả ba loại ngày 2026-12-17.
-- [ ] Bật các loại đã duyệt trên website: trang thử, nút thử ở sản phẩm, bộ lọc, dữ liệu mẫu, E2E.
+- [x] Bật các loại đã duyệt trên website: trang thử, nút thử ở sản phẩm, bộ lọc, dữ liệu mẫu, E2E.
+
+Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn này cần chọn "Loại thử ảo" cho sản phẩm trong trang quản trị.
 
 ## Giai đoạn 8: Community
 

@@ -10,7 +10,7 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { useUrlFilters } from '../hooks/useUrlFilters';
 import type { Named, ProductList } from '../types/catalog';
 
-const FILTERS = ['q', 'categoryId', 'brandId', 'tryOnType', 'sort', 'page'];
+const FILTERS = ['q', 'categoryId', 'brandId', 'tryOn', 'sort', 'page'];
 
 export function ProductsPage() {
   const filters = useUrlFilters(FILTERS);
@@ -44,8 +44,8 @@ export function ProductsPage() {
         </SelectField>
         <CheckField
           label="Có thể thử ảo"
-          checked={query.get('tryOnType') === 'LIPSTICK'}
-          onChange={(event) => filter('tryOnType', event.target.checked ? 'LIPSTICK' : '')}
+          checked={query.get('tryOn') === 'true'}
+          onChange={(event) => filter('tryOn', event.target.checked ? 'true' : '')}
         />
       </div>
 

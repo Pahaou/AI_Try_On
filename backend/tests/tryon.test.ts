@@ -87,6 +87,15 @@ describe('phiên thử', () => {
     expect(slugs).toContain('velvet-lip-color');
     expect(slugs).not.toContain('no-tryon');
     expect((await api.get('/api/v1/products').query({ tryOnType: 'HAT' })).status).toBe(400);
+
+    const all = async (tryOn: boolean) =>
+      (await api.get('/api/v1/products').query({ tryOn, limit: 48 })).body.items.map((item: { slug: string }) => item.slug);
+    const supported = await all(true);
+    expect(supported).toEqual(
+      expect.arrayContaining(['velvet-lip-color', 'ma-hong-kem-nang-som', 'phan-mat-hoang-hon', 'kem-nen-lua-mong-nhe'])
+    );
+    expect(supported).not.toContain('no-tryon');
+    expect(await all(false)).toEqual(['no-tryon']);
   });
 
   it('giới hạn tần suất', async () => {

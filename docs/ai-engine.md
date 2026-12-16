@@ -6,8 +6,7 @@ Package TypeScript chạy trong trình duyệt, không biết gì về React, AP
 
 | Phần | Trạng thái |
 |---|---|
-| Lipstick, ảnh tải lên và camera | Đã duyệt chất lượng, có trên website |
-| Blush, Eyeshadow, Foundation | Đã duyệt chất lượng ngày 2026-12-17, chưa có trên website |
+| Lipstick, Blush, Eyeshadow, Foundation trên ảnh tải lên và camera | Đã duyệt chất lượng, có trên website. Mỗi lần thử một loại |
 | Phát hiện vùng bị che (tay, khẩu trang, tóc, kính) | Chưa có, xem "Giới hạn đã biết" |
 
 ## Interface
@@ -97,7 +96,7 @@ Có lỗi thì không có ảnh kết quả. Không có nhánh nào trả ảnh 
 
 ### Blush, Eyeshadow, Foundation
 
-Đo ngày 2026-12-17 trên 12 ảnh NASA và 60 ảnh Face Synthetics qua được bước kiểm tra ảnh. "Lem" là phần mask nằm trên pixel không được gán nhãn da, tính theo trọng số của mask.
+Đo ngày 2026-12-17 trên 12 ảnh NASA và 60 ảnh Face Synthetics qua được bước kiểm tra ảnh. Người dùng duyệt cả ba loại cùng ngày. "Lem" là phần mask nằm trên pixel không được gán nhãn da, tính theo trọng số của mask.
 
 | Chỉ số | Blush | Eyeshadow | Foundation |
 |---|---|---|---|
