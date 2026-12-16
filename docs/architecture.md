@@ -7,7 +7,7 @@
 │ React (pages, features, stores, services)   │
 │        │                                    │
 │        ▼                                    │
-│ ai-engine: MediaPipe + OpenCV + Canvas      │
+│ ai-engine: MediaPipe + Canvas               │
 │ (ảnh khuôn mặt được xử lý tại đây)          │
 └────────┬────────────────────────────────────┘
          │ REST /api/v1: catalog, phiên thử, ảnh chỉ khi đã đồng ý

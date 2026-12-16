@@ -58,7 +58,7 @@ Việc nhận diện và tô màu chạy trong trình duyệt, nên API chỉ gh
 | Endpoint | Quyền | Mô tả |
 |---|---|---|
 | `POST /tryon/sessions` | K | `{shadeId}` → 201 `{id, status: "PROCESSING"}`. Server tự suy ra sản phẩm, từ chối màu ngừng bán |
-| `PATCH /tryon/sessions/:id` | K | `{status: "SUCCEEDED", durationMs, metadata}` hoặc `{status: "FAILED", errorCode}`. Chỉ đổi được một lần |
+| `PATCH /tryon/sessions/:id` | K | `{status: "SUCCEEDED", durationMs?, metadata}` hoặc `{status: "FAILED", errorCode, metadata}`, với `metadata = {source: "UPLOAD" \| "CAMERA"}`. Trả 204. Chỉ đổi được một lần, lần sau nhận 409. Trường lạ bị từ chối. `durationMs` là thời gian phân tích ảnh, bỏ trống khi chỉ đổi màu |
 | `PUT /tryon/sessions/:id/consent` | U | `{storeInput, storeResult, consentVersion}` |
 | `PUT /tryon/sessions/:id/input` | U | Body nhị phân, tối đa 10 MB. Cần `storeInput` |
 | `POST /tryon/sessions/:id/results?intensity=0.6` | U | Body nhị phân, tối đa 5 MB. Cần `storeResult` |

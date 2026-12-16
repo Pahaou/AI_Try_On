@@ -5,7 +5,10 @@ COPY package.json package-lock.json ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 COPY ai-engine/package.json ai-engine/
-RUN npm ci --workspace frontend
+RUN npm ci --workspace frontend --workspace ai-engine
+COPY ai-engine ai-engine
+# Tải model ở bước riêng để dùng lại cache khi chỉ sửa giao diện
+RUN npm run fetch-models --workspace ai-engine
 COPY frontend frontend
 RUN npm run build --workspace frontend
 

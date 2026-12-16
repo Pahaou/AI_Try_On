@@ -13,8 +13,8 @@ Mỹ phẩm Hàn Quốc hiện đại: tối giản, thanh lịch, tự nhiên. 
 | `rose` | `#A84F58` | Nút chính, liên kết |
 | `brown` | `#322925` | Chữ, thanh thông báo |
 
-- Các giá trị trên lấy từ giao diện hiện có, trừ `pink` là đề xuất mới. Khi triển khai đưa hết vào Tailwind theme; hiện `rose` trong `tailwind.config.js` là `#b85c65`, khác màu nút thực tế.
-- Tiêu đề Playfair Display, nội dung DM Sans, tự host thay vì tải từ Google. Cần kiểm tra DM Sans hiển thị đủ dấu tiếng Việt.
+- Các giá trị trên lấy từ giao diện hiện có, trừ `pink` là đề xuất mới. Khi triển khai đưa hết vào Tailwind theme.
+- Tiêu đề Playfair Display, nội dung DM Sans, tự host thay vì tải từ Google. DM Sans không có bộ chữ tiếng Việt nên các chữ như "ả", "ề" bị thay bằng font khác; cần chọn font nội dung khác ở Giai đoạn 3.
 - Cỡ chữ nội dung tối thiểu 14 px. Giao diện hiện có nhiều chỗ 8 đến 12 px, cần tăng.
 - Icon dùng `lucide-react`, không dùng emoji.
 - Góc vuông hoặc bo tối đa 4 px. Không dùng gradient trang trí.
@@ -66,7 +66,7 @@ Desktop                                      Mobile
 | Trạng thái | Hiển thị |
 |---|---|
 | Bắt đầu | Nút tải ảnh, nút bật camera, dòng "Ảnh được xử lý trên thiết bị của bạn" |
-| Tải model | Thanh tiến độ thật |
+| Tải model | Ảnh gốc và dòng trạng thái. Chưa có phần trăm, vì MediaPipe không báo tiến độ |
 | Camera | Khung căn mặt, nút chụp, nút tắt |
 | Đang phân tích | Ảnh gốc và chỉ báo đang xử lý |
 | Có kết quả | Thanh so sánh, bảng màu, cường độ, tải, lưu |

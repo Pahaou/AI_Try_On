@@ -33,17 +33,18 @@ const productDetailSelect = {
 
 export type ProductRow = Prisma.ProductGetPayload<{ select: typeof productSelect }>;
 
-const publicProduct = { status: 'ACTIVE', deletedAt: null } satisfies Prisma.ProductWhereInput;
+export const publicProduct = { status: 'ACTIVE', deletedAt: null } satisfies Prisma.ProductWhereInput;
 
 export const findCategories = () => prisma.category.findMany({ orderBy: { name: 'asc' }, select: namedSelect });
 
 export const findBrands = () => prisma.brand.findMany({ orderBy: { name: 'asc' }, select: namedSelect });
 
-export function findProducts({ q, categoryId, brandId, page, limit }: ProductQuery) {
+export function findProducts({ q, categoryId, brandId, tryOnType, page, limit }: ProductQuery) {
   const where: Prisma.ProductWhereInput = {
     ...publicProduct,
     categoryId,
     brandId,
+    tryOnType,
     name: q ? { contains: q, mode: 'insensitive' } : undefined
   };
   return prisma.$transaction([

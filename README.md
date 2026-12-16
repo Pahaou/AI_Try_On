@@ -8,10 +8,10 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ đọc sản phẩm từ API, trang chọn ảnh | Các trang còn lại, AI, đăng nhập |
-| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc) | Auth, try-on, admin, community |
+| Frontend | Trang chủ, trang thử son bằng ảnh tải lên hoặc ảnh chụp từ camera | Các trang còn lại, đăng nhập |
+| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử | Auth, lưu kết quả, admin, community |
 | Database | 26 bảng, migration, seed mẫu | |
-| AI Engine | Lõi Lipstick cho ảnh tĩnh | Duyệt chất lượng, camera, giao diện |
+| AI Engine | Lipstick cho ảnh tĩnh | Phát hiện môi bị che, các loại trang điểm khác |
 | Docker | Frontend, backend, PostgreSQL | |
 
 ## Chạy bằng Docker
@@ -35,9 +35,10 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 | Lệnh | Tác dụng |
 |---|---|
 | `npm test` | Test API, database và AI Engine. Tự xóa và tạo lại database có hậu tố `_test` |
+| `npm run e2e --workspace frontend` | Test trang thử son trong Chrome với camera giả lập. Dùng cổng 3100, 5273 và database có hậu tố `_e2e` |
 | `npm run typecheck` | Kiểm tra kiểu backend và AI Engine, gồm cả seed và test |
 | `npm run build` | Build frontend và backend |
-| `npm run fetch-models --workspace ai-engine` | Tải model AI vào `frontend/public/mediapipe` |
+| `npm run fetch-models --workspace ai-engine` | Tải model AI vào `frontend/public/mediapipe`. Tự chạy trước `dev:frontend` và `build` |
 | `npm run evaluate --workspace ai-engine` | Đo chất lượng AI trên bộ ảnh đánh giá (cần Chrome) |
 | `npm run db:migrate --workspace backend` | Tạo migration sau khi sửa schema |
 
@@ -48,7 +49,7 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 - Web: React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Zustand.
 - API: Node.js, Express, TypeScript, REST, JWT, Prisma.
 - Database: PostgreSQL.
-- AI: MediaPipe Face Landmarker, OpenCV, Canvas API, chạy trong trình duyệt.
+- AI: MediaPipe Face Landmarker, Canvas API, chạy trong trình duyệt.
 - Ảnh: Cloudinary.
 - Triển khai: Docker Compose.
 

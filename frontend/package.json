@@ -3,8 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc -b && vite build", "preview": "vite preview" },
+  "scripts": {
+    "predev": "npm run fetch-models --prefix ../ai-engine",
+    "dev": "vite",
+    "prebuild": "npm run fetch-models --prefix ../ai-engine",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "e2e": "playwright test"
+  },
   "dependencies": {
+    "@beauty-tryon/ai-engine": "*",
     "axios": "^1.7.9",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
@@ -13,6 +21,7 @@
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.7.0",

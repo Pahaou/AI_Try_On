@@ -31,15 +31,16 @@ Còn lại: `npm audit` báo 4 mục mức cao, đều trong công cụ dòng l�
 - [x] So sánh có và không có OpenCV: không có tốt hơn. Kết quả ở `docs/ai-engine.md`.
 - [x] **Điểm dừng:** người dùng duyệt chất lượng ngày 2026-12-16; chưa dùng OpenCV cho Lipstick.
 - [ ] Phát hiện môi bị che.
-- [ ] Trang Try-On: tải ảnh, camera, bảng màu, cường độ, trước/sau, tải về.
-- [ ] Ghi nhận phiên thử qua API.
-- [ ] Kiểm thử Playwright với camera giả lập, kiểm tra không có ảnh nào rời trình duyệt.
+- [x] Trang Try-On: tải ảnh, camera, bảng màu, cường độ, trước/sau, tải về.
+- [x] Ghi nhận phiên thử qua API.
+- [x] Kiểm thử Playwright với camera giả lập, kiểm tra không có ảnh nào rời trình duyệt.
 
 Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son trong database.
 
 ## Giai đoạn 3: Catalog và trang chủ
 
 - [ ] Design token, layout, component dùng chung.
+- [ ] Thay DM Sans bằng font có đủ dấu tiếng Việt, tự host font thay vì tải từ Google.
 - [ ] Sửa trang chủ hiện có: thiếu CSS lưới sản phẩm, ô tìm kiếm chỉ lọc 12 sản phẩm đầu, nút yêu thích và giỏ hàng chưa có tác dụng.
 - [ ] Danh sách: tìm không dấu, lọc, sắp xếp, phân trang qua API.
 - [ ] Trang chi tiết: ảnh, bảng màu, SKU, thành phần, hướng dẫn.

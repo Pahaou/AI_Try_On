@@ -9,3 +9,4 @@ coverage/
 *.tsbuildinfo
 frontend/public/mediapipe/
 ai-engine/evaluation/data/
+frontend/e2e/.output/

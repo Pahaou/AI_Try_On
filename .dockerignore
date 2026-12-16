@@ -7,3 +7,5 @@
 docs
 tasks
 ai-engine/evaluation
+frontend/public/mediapipe
+frontend/e2e

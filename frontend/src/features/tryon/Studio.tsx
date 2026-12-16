@@ -1,0 +1,89 @@
+import type { LipstickLayer } from '@beauty-tryon/ai-engine';
+import { Download } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { Product, Shade } from '../../types/catalog';
+import { formatPrice } from '../../utils/format';
+import { downloadJpeg } from './canvas';
+import { PhotoStage } from './PhotoStage';
+import { ShadePicker } from './ShadePicker';
+import { useTryOn } from './useTryOn';
+
+type Props = { products: Product[]; product: Product; shade: Shade; onSelect: (shade: Shade) => void };
+
+export function Studio({ products, product, shade, onSelect }: Props) {
+  const tryOn = useTryOn(shade.id);
+  const { stage } = tryOn;
+  const [intensity, setIntensity] = useState(80);
+  const [downloadFailed, setDownloadFailed] = useState(false);
+  const layer = useMemo<LipstickLayer>(
+    () => ({
+      type: 'LIPSTICK',
+      hexColor: shade.hexColor,
+      finish: shade.finish,
+      coverage: shade.coverage,
+      intensity: intensity / 100
+    }),
+    [shade, intensity]
+  );
+
+  async function download() {
+    if (stage.step !== 'ready') return;
+    try {
+      await downloadJpeg(stage.engine.render(stage.analysis, layer), `thu-son-${shade.code.toLowerCase()}.jpg`);
+      setDownloadFailed(false);
+    } catch (error) {
+      console.error(error);
+      setDownloadFailed(true);
+    }
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+      <PhotoStage tryOn={tryOn} layer={layer} shadeName={shade.name} />
+
+      <section aria-label="Sản phẩm và màu" className="flex min-w-0 flex-col gap-6">
+        <div>
+          <p className="text-sm text-muted">{product.brand.name}</p>
+          {products.length > 1 ? (
+            <select
+              aria-label="Sản phẩm"
+              className="my-2 min-h-11 w-full border border-line bg-white px-3"
+              value={product.id}
+              onChange={(event) => onSelect(products.find(({ id }) => id === event.target.value)!.shades[0])}
+            >
+              {products.map(({ id, name }) => (
+                <option key={id} value={id}>{name}</option>
+              ))}
+            </select>
+          ) : (
+            <h2 className="font-display text-2xl">{product.name}</h2>
+          )}
+          <p>{formatPrice(product.price)}</p>
+        </div>
+
+        <ShadePicker shades={product.shades} selected={shade} onSelect={onSelect} />
+
+        <div>
+          <label htmlFor="intensity" className="flex justify-between text-sm">
+            Độ đậm <span className="tabular-nums">{intensity}%</span>
+          </label>
+          <input
+            id="intensity"
+            type="range"
+            min={0}
+            max={100}
+            value={intensity}
+            onChange={(event) => setIntensity(Number(event.target.value))}
+            className="m-0 h-11 w-full accent-rose"
+          />
+        </div>
+
+        <button type="button" className="button primary" disabled={stage.step !== 'ready'} onClick={download}>
+          <Download size={18} aria-hidden="true" /> Tải ảnh về
+        </button>
+        {downloadFailed && <p role="alert">Không tạo được ảnh để tải về. Hãy thử lại.</p>}
+        <p className="text-sm text-muted">Màu thực tế có thể khác do màn hình và ánh sáng.</p>
+      </section>
+    </div>
+  );
+}
