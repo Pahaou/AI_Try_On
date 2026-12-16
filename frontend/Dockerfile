@@ -4,6 +4,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
+COPY ai-engine/package.json ai-engine/
 RUN npm ci --workspace frontend
 COPY frontend frontend
 RUN npm run build --workspace frontend

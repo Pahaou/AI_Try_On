@@ -1,0 +1,22 @@
+{
+  "name": "@beauty-tryon/ai-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {
+    "fetch-models": "node scripts/fetch-models.mjs",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "evaluate": "node evaluation/run.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "typescript": "~5.6.2",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  }
+}

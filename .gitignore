@@ -7,3 +7,5 @@ coverage/
 *.log
 .DS_Store
 *.tsbuildinfo
+frontend/public/mediapipe/
+ai-engine/evaluation/data/

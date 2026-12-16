@@ -4,14 +4,14 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 ## Trạng thái
 
-Đã xong Giai đoạn 1 (nền tảng). Tiếp theo là Lipstick Try-On.
+Đã xong Giai đoạn 1 (nền tảng). Đang làm Giai đoạn 2 (Lipstick Try-On).
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
 | Frontend | Trang chủ đọc sản phẩm từ API, trang chọn ảnh | Các trang còn lại, AI, đăng nhập |
 | Backend | `health`, `categories`, `brands`, `products` (chỉ đọc) | Auth, try-on, admin, community |
 | Database | 26 bảng, migration, seed mẫu | |
-| AI Engine | Thiết kế | Toàn bộ mã nguồn |
+| AI Engine | Lõi Lipstick cho ảnh tĩnh | Duyệt chất lượng, camera, giao diện |
 | Docker | Frontend, backend, PostgreSQL | |
 
 ## Chạy bằng Docker
@@ -34,9 +34,11 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 
 | Lệnh | Tác dụng |
 |---|---|
-| `npm test` | Test API và database. Tự xóa và tạo lại database có hậu tố `_test` |
-| `npm run typecheck` | Kiểm tra kiểu backend, gồm cả seed và test |
+| `npm test` | Test API, database và AI Engine. Tự xóa và tạo lại database có hậu tố `_test` |
+| `npm run typecheck` | Kiểm tra kiểu backend và AI Engine, gồm cả seed và test |
 | `npm run build` | Build frontend và backend |
+| `npm run fetch-models --workspace ai-engine` | Tải model AI vào `frontend/public/mediapipe` |
+| `npm run evaluate --workspace ai-engine` | Đo chất lượng AI trên bộ ảnh đánh giá (cần Chrome) |
 | `npm run db:migrate --workspace backend` | Tạo migration sau khi sửa schema |
 
 Đổi `POSTGRES_PASSWORD` sau lần chạy đầu không có tác dụng, vì PostgreSQL chỉ đọc nó khi tạo volume.

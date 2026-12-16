@@ -120,8 +120,6 @@ Trình duyệt chỉ cho dùng camera trên HTTPS hoặc `localhost`. Thử bằ
 
 | Thư viện | Dùng cho |
 |---|---|
-| `@mediapipe/tasks-vision` | Nhận diện khuôn mặt, phân vùng |
-| `@techstark/opencv-js` | Tinh chỉnh mask khi thử bằng ảnh |
 | `cloudinary` | Lưu và xóa ảnh |
 | `jose` | Ký và kiểm tra JWT |
 | `nodemailer` | Email đặt lại mật khẩu |

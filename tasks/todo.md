@@ -24,10 +24,13 @@ Còn lại: `npm audit` báo 4 mục mức cao, đều trong công cụ dòng l�
 
 ## Giai đoạn 2: Lipstick Try-On
 
-- [ ] Chuẩn bị bộ ảnh đánh giá và nhãn môi.
-- [ ] `ai-engine`: nhận diện, kiểm tra chất lượng, mask môi, áp màu OKLab.
-- [ ] Đo chỉ số, so sánh có và không có OpenCV, ghi kết quả vào `docs/ai-engine.md`.
-- [ ] **Điểm dừng:** báo cáo số đo và ảnh mẫu, chờ duyệt chất lượng.
+- [x] `ai-engine`: nhận diện, kiểm tra ảnh, mask môi, áp màu OKLab, ước lượng ánh sáng.
+- [x] Tìm nguồn ảnh đánh giá, danh sách ở `docs/ai-engine.md`.
+- [x] Tải bộ ảnh đã duyệt, viết công cụ đo `npm run evaluate`.
+- [x] Hiệu chỉnh ngưỡng, phát hiện ảnh mờ.
+- [x] So sánh có và không có OpenCV: không có tốt hơn. Kết quả ở `docs/ai-engine.md`.
+- [x] **Điểm dừng:** người dùng duyệt chất lượng ngày 2026-12-16; chưa dùng OpenCV cho Lipstick.
+- [ ] Phát hiện môi bị che.
 - [ ] Trang Try-On: tải ảnh, camera, bảng màu, cường độ, trước/sau, tải về.
 - [ ] Ghi nhận phiên thử qua API.
 - [ ] Kiểm thử Playwright với camera giả lập, kiểm tra không có ảnh nào rời trình duyệt.
@@ -82,7 +85,6 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 | Câu hỏi | Cần trước | Mặc định nếu không có ý kiến |
 |---|---|---|
-| Nguồn ảnh khuôn mặt để đánh giá? | Giai đoạn 2 | Ảnh có giấy phép mở, được duyệt trước khi dùng |
 | Dịch vụ gửi email? | Giai đoạn 4 | SMTP cấu hình qua biến môi trường |
 | Thời hạn lưu ảnh? | Giai đoạn 5 | Ảnh gốc 30 ngày, kết quả tới khi người dùng xóa |
 | Tài khoản Cloudinary? | Giai đoạn 5 | Không có mặc định, cần API key |

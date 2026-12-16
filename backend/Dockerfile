@@ -8,6 +8,7 @@ FROM base AS build
 COPY package.json package-lock.json ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
+COPY ai-engine/package.json ai-engine/
 RUN npm ci --workspace backend
 COPY backend backend
 RUN npm run db:generate --workspace backend && npm run build --workspace backend && npm prune --omit=dev

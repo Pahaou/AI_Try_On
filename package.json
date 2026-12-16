@@ -2,13 +2,13 @@
   "name": "ai-beauty-virtual-try-on",
   "private": true,
   "engines": { "node": ">=24" },
-  "workspaces": ["frontend", "backend"],
+  "workspaces": ["frontend", "backend", "ai-engine"],
   "scripts": {
     "dev:frontend": "npm run dev --workspace frontend",
     "dev:backend": "npm run dev --workspace backend",
     "db:setup": "npm run db:setup --workspace backend",
-    "build": "npm run build --workspaces",
-    "typecheck": "npm run typecheck --workspace backend",
-    "test": "npm test --workspace backend"
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present"
   }
 }
