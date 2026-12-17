@@ -17,7 +17,8 @@ export default defineConfig({
       CLOUDINARY_CLOUD_NAME: 'test-cloud',
       CLOUDINARY_API_KEY: 'test-key',
       CLOUDINARY_API_SECRET: 'test-secret',
-      GEMINI_API_KEY: 'gemini-test-key'
+      GEMINI_API_KEY: 'gemini-test-key',
+      CRON_SECRET: 'cron-test-secret-1234'
     },
     // Các file test dùng chung một database
     fileParallelism: false

@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { destroyImage } from '../../services/cloudinary.js';
 import * as repository from './repository.js';
 
@@ -25,7 +26,9 @@ async function purge(deletedAt: repository.DeletedAt) {
 }
 
 /** Xóa ngay ảnh của những dòng vừa được đánh dấu bằng `deletedAt`. Lỗi thì tác vụ mỗi giờ làm lại. */
-export const purgeNow = (deletedAt: Date) => void purge(deletedAt).catch(console.error);
+export const purgeNow = (deletedAt: Date) =>
+  // Vercel dừng hàm ngay sau khi trả lời, trừ khi được báo là còn việc. Ở nơi khác thì waitUntil không làm gì
+  waitUntil(purge(deletedAt).catch(console.error));
 
 /**
  * Dọn mọi ảnh đã xóa hoặc hết hạn mà lần trước chưa dọn được.

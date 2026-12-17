@@ -1,0 +1,8 @@
+.env
+.env.*
+ai-engine/evaluation
+backend/prisma/sample-images
+backend/tests
+frontend/e2e
+docs
+tasks

@@ -1,6 +1,8 @@
+import { waitUntil } from '@vercel/functions';
 import type { CookieOptions, Request, RequestHandler, Response } from 'express';
 import { env } from '../../config/env.js';
 import { currentUser } from '../../middleware/auth.js';
+import { HttpError } from '../../middleware/error.js';
 import * as service from './service.js';
 import {
   changePasswordSchema,
@@ -57,9 +59,10 @@ export const logout: RequestHandler = async (request, response) => {
 };
 
 export const forgotPassword: RequestHandler = (request, response) => {
+  if (!env.SMTP_URL) throw new HttpError(503, 'EMAIL_UNAVAILABLE', 'Cửa hàng chưa bật gửi email. Hãy liên hệ cửa hàng để được hỗ trợ');
   const { email } = forgotPasswordSchema.parse(request.body);
   // Không chờ kết quả, để thời gian trả lời không tiết lộ email có tồn tại hay không
-  service.requestPasswordReset(email).catch((error) => console.error('Password reset failed', error));
+  waitUntil(service.requestPasswordReset(email).catch((error) => console.error('Password reset failed', error)));
   response.status(202).end();
 };
 

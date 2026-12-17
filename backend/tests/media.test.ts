@@ -179,6 +179,15 @@ describe('lưu kết quả thử', () => {
   });
 });
 
+it('endpoint dọn ảnh chỉ chạy khi có đúng khóa của lịch', async () => {
+  const { id } = await saved(lan);
+  await prisma.tryOnResult.update({ where: { id }, data: { deletedAt: overAnHourAgo() } });
+  for (const token of [undefined, 'sai', admin]) expect((await call('get', '/cron/clean-media', token)).status).toBe(404);
+  expect(stored.size).toBe(1);
+  expect((await call('get', '/cron/clean-media', 'cron-test-secret-1234')).status).toBe(204);
+  expect(stored.size).toBe(0);
+});
+
 describe('lỗi giữa chừng', () => {
   it('tải lên hỏng: không hiện kết quả, và tác vụ dọn xóa dòng sau một giờ', async () => {
     const session = await trySession(lan);

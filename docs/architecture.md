@@ -134,6 +134,17 @@ Thư mục chỉ được tạo khi có mã nguồn đầu tiên cần tới.
 
 Trình duyệt chỉ cho dùng camera trên HTTPS hoặc `localhost`. Thử bằng điện thoại qua địa chỉ LAN cần chứng chỉ HTTPS cục bộ.
 
+### Chạy trên Vercel
+
+`vercel.json` mô tả toàn bộ: giao diện là tệp tĩnh, cả API là một hàm (`api/index.mjs`) ở Singapore, cạnh database Neon. `scripts/build-vercel.mjs` chạy migration và seed trước khi build giao diện, chỉ ở bản chính thức.
+
+Khác với Docker:
+
+- Không có tiến trình chạy liên tục. Việc làm sau khi trả lời (xóa ảnh, gửi email) phải bọc trong `waitUntil`. Tác vụ dọn ảnh do Vercel gọi `GET /api/v1/cron/clean-media` mỗi ngày một lần, là mức tối đa của gói miễn phí, nên ảnh gốc hết hạn có thể còn thêm tới một ngày.
+- Yêu cầu tối đa 4,5 MB. Trình duyệt thu nhỏ ảnh còn 1600 px trước khi gửi, nên thường không chạm tới.
+- Giới hạn tần suất đếm theo từng bản của hàm, nên lỏng hơn khi Vercel chạy nhiều bản.
+- Biến cần đặt: `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (Neon tự điền), `APP_URL`, `JWT_ACCESS_SECRET`, `CRON_SECRET`, `CLOUDINARY_*`, `GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, và `SMTP_URL`, `MAIL_FROM` nếu muốn gửi email.
+
 ## Thư viện dự kiến thêm
 
 | Thư viện | Dùng cho |

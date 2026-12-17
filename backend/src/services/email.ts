@@ -1,7 +1,8 @@
 import { createTransport } from 'nodemailer';
 import { env } from '../config/env.js';
 
-const transport = createTransport(env.SMTP_URL);
+// SMTP_URL trống thì không có email nào được gửi: forgotPassword từ chối trước khi tới đây
+const transport = createTransport(env.SMTP_URL || {});
 
 export async function sendPasswordReset(to: string, name: string, link: string) {
   await transport.sendMail({
