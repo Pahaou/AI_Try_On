@@ -14,15 +14,15 @@ export const ProductImages = ({ product, onSaved }: { product: AdminProduct; onS
         <img src={image.url} alt={`Ảnh ${index + 1}`} loading="lazy" className="aspect-square w-32 bg-nude object-cover" />
         <div className="flex flex-col gap-4">
           <ImageForm image={image} position={index + 1} shades={product.shades} onSaved={onSaved} />
-          <ImageUpload
-            label="Thay ảnh"
-            ariaLabel={`Thay ảnh ${index + 1}`}
-            onUpload={async (file) => {
-              await api.put(`/admin/images/${image.id}`, file, imageConfig(file));
-              onSaved();
-            }}
-          />
-          <div className="flex">
+          <div className="flex flex-wrap gap-3">
+            <ImageUpload
+              label="Thay ảnh"
+              ariaLabel={`Thay ảnh ${index + 1}`}
+              onUpload={async (file) => {
+                await api.put(`/admin/images/${image.id}`, file, imageConfig(file));
+                onSaved();
+              }}
+            />
             <ActionButton
               label="Xóa ảnh"
               ariaLabel={`Xóa ảnh ${index + 1}`}
@@ -33,13 +33,15 @@ export const ProductImages = ({ product, onSaved }: { product: AdminProduct; onS
         </div>
       </div>
     ))}
-    <ImageUpload
-      label="Thêm ảnh"
-      onUpload={async (file) => {
-        await api.post(`/admin/products/${product.id}/images`, file, imageConfig(file));
-        onSaved();
-      }}
-    />
+    <div className="py-4">
+      <ImageUpload
+        label="Thêm ảnh"
+        onUpload={async (file) => {
+          await api.post(`/admin/products/${product.id}/images`, file, imageConfig(file));
+          onSaved();
+        }}
+      />
+    </div>
   </>
 );
 
@@ -60,7 +62,7 @@ function ImageForm({ image, position, shades, onSaved }: Props) {
         {shades.map(({ id, code, name }) => <option key={id} value={id}>{code} {name}</option>)}
       </SelectField>
       <Field label="Thứ tự" name="sortOrder" type="number" min={0} max={1000} defaultValue={image.sortOrder} hint="Số nhỏ nhất là ảnh đại diện" />
-      <div className="flex flex-col gap-4 sm:col-span-2"><SaveBar label="Lưu ảnh" form={form} saved={saved} /></div>
+      <div className="flex flex-col gap-4 sm:col-span-2"><SaveBar label="Lưu màu và thứ tự" form={form} saved={saved} /></div>
     </form>
   );
 }

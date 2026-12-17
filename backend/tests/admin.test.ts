@@ -102,6 +102,17 @@ describe('sản phẩm', () => {
   });
 
   it('giá trị trùng và tham chiếu sai báo 409, không phải 500', async () => {
+    // Tạo cùng nhiều màu; một màu sai thì không có gì được tạo
+    const colors = { slug: 'nhieu-mau', shades: [shade, { ...shade, code: 'K02', name: 'Hồng' }] };
+    const twice = await call('post', '/admin/products', product({ ...colors, shades: [shade, shade] }));
+    expect([twice.status, twice.body.error.message]).toEqual([409, 'Mã màu này đã được dùng']);
+    expect((await call('post', '/admin/products', product({ ...colors, shades: [{ ...shade, hexColor: 'đỏ' }] }))).status).toBe(400);
+    const created = await call('post', '/admin/products', product(colors));
+    expect(created.status).toBe(201);
+    expect(created.body.shades.map(({ code }: { code: string }) => code).sort()).toEqual(['K01', 'K02']);
+    expect((await call('patch', `/admin/products/${created.body.id}`, { shades: [] })).status).toBe(400);
+    await prisma.product.delete({ where: { id: created.body.id } });
+
     const duplicate = await call('post', '/admin/products', product());
     expect([duplicate.status, duplicate.body.error.message]).toEqual([409, 'Đường dẫn này đã được dùng']);
     const sameCode = await call('post', `/admin/products/${id}/shades`, shade);

@@ -129,7 +129,7 @@ Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`. Giá t
 | Endpoint | Mô tả |
 |---|---|
 | `GET /admin/dashboard?from` | Số người dùng, sản phẩm đang bán, đánh giá và bài cộng đồng chờ duyệt, báo cáo chưa xử lý; lượt thử, tỷ lệ thành công, 5 sản phẩm và 5 màu được thử nhiều nhất từ thời điểm `from` (ISO 8601). Tỷ lệ chỉ tính lần thử đã kết thúc |
-| `GET, POST /admin/products`, `GET, PATCH /admin/products/:id` | Lọc theo `q`, `status`. Lưu trữ bằng `status: "ARCHIVED"`, không có xóa. `ingredients` là mảng tên theo thứ tự, thay toàn bộ khi sửa |
+| `GET, POST /admin/products`, `GET, PATCH /admin/products/:id` | Lọc theo `q`, `status`. Lưu trữ bằng `status: "ARCHIVED"`, không có xóa. `ingredients` là mảng tên theo thứ tự, thay toàn bộ khi sửa. POST nhận thêm `shades` (tối đa 50 màu, cùng dạng với `/shades`), tạo tất cả hoặc không tạo gì, trả `{id, shades: [{id, code}]}` |
 | `POST /admin/products/:id/shades`, `PATCH /admin/shades/:id` | Ngừng bán bằng `isActive: false` |
 | `POST /admin/products/:id/variants`, `PATCH /admin/variants/:id` | |
 | `POST /admin/products/:id/images?shadeId=`, `PUT, PATCH, DELETE /admin/images/:id` | Thêm (POST) và thay tệp (PUT): body nhị phân, thay tệp giữ nguyên màu và thứ tự. PATCH: `{shadeId?, sortOrder?}`. Ảnh có `sortOrder` nhỏ nhất là ảnh đại diện |

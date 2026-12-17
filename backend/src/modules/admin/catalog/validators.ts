@@ -24,7 +24,6 @@ const product = z.strictObject({
   /** Theo thứ tự in trên bao bì */
   ingredients: z.array(textSchema(160).min(1)).max(100)
 });
-export const createProductSchema = product;
 export const updateProductSchema = forUpdate(product);
 
 const shade = z.strictObject({
@@ -35,6 +34,8 @@ const shade = z.strictObject({
   coverage: z.number().min(0).max(1),
   isActive: z.boolean()
 });
+/** Sản phẩm mới được tạo cùng các màu của nó trong một lần. */
+export const createProductSchema = product.extend({ shades: z.array(shade).max(50).default([]) });
 export const createShadeSchema = shade;
 export const updateShadeSchema = forUpdate(shade);
 

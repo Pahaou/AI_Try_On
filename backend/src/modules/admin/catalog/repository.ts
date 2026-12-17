@@ -57,11 +57,14 @@ const ingredientRows = (names: string[]) =>
     ingredient: { connectOrCreate: { where: { name }, create: { name } } }
   }));
 
-export const createProduct = ({ ingredients, ...data }: ProductInput) =>
-  prisma.product.create({ data: { ...data, ingredients: { create: ingredientRows(ingredients) } }, select: { id: true } });
+export const createProduct = ({ ingredients, shades, ...data }: ProductInput) =>
+  prisma.product.create({
+    data: { ...data, ingredients: { create: ingredientRows(ingredients) }, shades: { create: shades } },
+    select: { id: true, shades: { select: { id: true, code: true } } }
+  });
 
 /** Danh sách thành phần được thay toàn bộ, trong cùng transaction với phần còn lại. */
-export const updateProduct = (id: string, { ingredients, ...data }: Partial<ProductInput>) =>
+export const updateProduct = (id: string, { ingredients, ...data }: Partial<Omit<ProductInput, 'shades'>>) =>
   prisma.product.update({
     where: { id, deletedAt: null },
     data: { ...data, ingredients: ingredients && { deleteMany: {}, create: ingredientRows(ingredients) } },

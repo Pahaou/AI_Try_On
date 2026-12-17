@@ -59,20 +59,20 @@ function ExistingPost({ id }: { id: string }) {
           <section aria-label="Ảnh bài viết" className="mt-12 border-t border-line pt-6">
             <h2 className="mb-4 font-display text-2xl">Ảnh bài viết</h2>
             {post.imageUrl && (
-              <>
-                <img src={post.imageUrl} alt="Ảnh hiện tại" className="mb-4 aspect-[3/2] w-full max-w-md bg-nude object-cover" />
-                <div className="flex">
-                  <ActionButton label="Gỡ ảnh" confirm="Gỡ ảnh khỏi bài này?" action={() => api.delete(`/admin/posts/${id}/image`).then(request.reload)} />
-                </div>
-              </>
+              <img src={post.imageUrl} alt="Ảnh hiện tại" className="mb-4 aspect-[3/2] w-full max-w-md bg-nude object-cover" />
             )}
-            <ImageUpload
-              label={post.imageUrl ? 'Thay ảnh' : 'Thêm ảnh'}
-              onUpload={async (file) => {
-                await api.put(`/admin/posts/${id}/image`, file, imageConfig(file));
-                request.reload();
-              }}
-            />
+            <div className="flex flex-wrap gap-3">
+              <ImageUpload
+                label={post.imageUrl ? 'Thay ảnh' : 'Thêm ảnh'}
+                onUpload={async (file) => {
+                  await api.put(`/admin/posts/${id}/image`, file, imageConfig(file));
+                  request.reload();
+                }}
+              />
+              {post.imageUrl && (
+                <ActionButton label="Gỡ ảnh" confirm="Gỡ ảnh khỏi bài này?" action={() => api.delete(`/admin/posts/${id}/image`).then(request.reload)} />
+              )}
+            </div>
           </section>
           <div className="mt-12 flex border-t border-line pt-6">
             <ActionButton

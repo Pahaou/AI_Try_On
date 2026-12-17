@@ -17,13 +17,13 @@ export const NameAndSlug = ({ label, field = 'name', name, slug, maxLength }: Pr
       }}
     />
     <Field
-      label="Đường dẫn"
+      label="Đường dẫn trang"
       name="slug"
       defaultValue={slug ?? ''}
       maxLength={140}
       pattern="[a-z0-9]+(-[a-z0-9]+)*"
       title="Chữ thường không dấu, số và dấu gạch nối"
-      hint="Chữ thường không dấu, số và dấu gạch nối"
+      hint="Tự điền từ tên. Đây là phần cuối địa chỉ trang web, không phải đường dẫn ảnh"
     />
   </>
 );

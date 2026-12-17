@@ -74,21 +74,17 @@ export function TaxonomyPage({ kind }: { kind: Kind }) {
 function CategoryImage({ row, onSaved }: { row: TaxonomyRow; onSaved: () => void }) {
   const path = `/admin/categories/${row.id}/image`;
   return (
-    <div className="flex flex-wrap gap-x-5 pb-4">
-      {row.imageUrl && (
-        <div className="flex flex-col gap-2 pt-4">
-          <img src={row.imageUrl} alt={`Ảnh danh mục ${row.name}`} loading="lazy" className="aspect-square w-32 bg-nude object-cover" />
-          <ActionButton label="Gỡ ảnh" confirm={`Gỡ ảnh khỏi danh mục "${row.name}"?`} action={() => api.delete(path).then(onSaved)} />
-        </div>
-      )}
+    <div className="flex flex-wrap items-center gap-3 py-4">
+      {row.imageUrl && <img src={row.imageUrl} alt={`Ảnh danh mục ${row.name}`} loading="lazy" className="aspect-square w-32 bg-nude object-cover" />}
       <ImageUpload
         label={row.imageUrl ? 'Thay ảnh' : 'Thêm ảnh'}
-        ariaLabel={`Ảnh của ${row.name}`}
+        ariaLabel={`${row.imageUrl ? 'Thay' : 'Thêm'} ảnh của ${row.name}`}
         onUpload={async (file) => {
           await api.put(path, file, imageConfig(file));
           onSaved();
         }}
       />
+      {row.imageUrl && <ActionButton label="Gỡ ảnh" confirm={`Gỡ ảnh khỏi danh mục "${row.name}"?`} action={() => api.delete(path).then(onSaved)} />}
     </div>
   );
 }

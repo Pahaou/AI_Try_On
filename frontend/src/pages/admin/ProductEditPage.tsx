@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FormError } from '../../components/Field';
 import { Disclosure } from '../../features/admin/Disclosure';
+import { ImageUpload, uploadProductImage } from '../../features/admin/ImageUpload';
 import { Loaded } from '../../features/admin/Loaded';
 import { ProductForm } from '../../features/admin/ProductForm';
 import { ProductImages } from '../../features/admin/ProductImages';
@@ -38,21 +39,29 @@ export function ProductEditPage() {
 
 type Taxonomy = { categories: TaxonomyRow[]; brands: TaxonomyRow[] };
 
+type Created = { id: string; shades: { id: string; code: string }[] };
+/** Ảnh chưa tải được khi tạo sản phẩm. expected là số ảnh đã chọn. */
+type ImageFailure = { error: string; expected: number };
+
 function NewProduct(taxonomy: Taxonomy) {
   usePageTitle('Thêm sản phẩm');
   const navigate = useNavigate();
   return (
     <>
       <h1 className="mb-6 mt-2 font-display text-3xl">Thêm sản phẩm</h1>
-      <p className="mb-6 max-w-prose">Tạo sản phẩm trước, rồi thêm màu, phiên bản và ảnh cho từng màu ở bước sau.</p>
+      <p className="mb-6 max-w-prose">Phiên bản bán ra (dung tích, SKU, tồn kho) được thêm ở bước sau.</p>
       <ProductForm
         {...taxonomy}
-        onSave={async (body, image) => {
-          const { data } = await api.post<{ id: string }>('/admin/products', body);
-          const path = `/admin/products/${data.id}`;
-          // Sản phẩm đã tạo xong, nên ảnh lỗi thì vẫn sang trang sửa để tải lại, không gửi lại form
-          const imageError = image.size > 0 && (await api.post(`${path}/images`, image, imageConfig(image)).then(() => '', errorMessage));
-          navigate(path, { replace: true, state: imageError });
+        onSave={async (body, images) => {
+          const { data } = await api.post<Created>('/admin/products', body);
+          let error = '';
+          // Lần lượt, để ảnh nằm đúng thứ tự đã nhập. Sản phẩm đã tạo xong, nên ảnh lỗi thì vẫn sang trang sửa để thêm lại
+          for (const { file, code } of images) {
+            const shadeId = data.shades.find((shade) => shade.code === code)?.id;
+            await uploadProductImage(data.id, file, shadeId).catch((cause) => (error = errorMessage(cause)));
+          }
+          const state: ImageFailure | null = error ? { error, expected: images.length } : null;
+          navigate(`/admin/products/${data.id}`, { replace: true, state });
         }}
       />
     </>
@@ -61,7 +70,7 @@ function NewProduct(taxonomy: Taxonomy) {
 
 function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
   const request = useApi<AdminProduct>(`/admin/products/${id}`);
-  const imageError = useLocation().state as string | null;
+  const failure = useLocation().state as ImageFailure | null;
   usePageTitle(request.data?.name);
   return (
     <Loaded api={request}>
@@ -71,8 +80,12 @@ function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
           {product.status === 'ACTIVE' && (
             <p className="mb-4"><Link to={`/products/${product.slug}`} className="text-link">Xem trang sản phẩm</Link></p>
           )}
-          {imageError && product.images.length === 0 && (
-            <div className="mb-6 max-w-4xl"><FormError message={`Đã tạo sản phẩm nhưng chưa tải được ảnh. Hãy thêm lại ở mục Ảnh bên dưới. ${imageError}`} /></div>
+          {failure && product.images.length < failure.expected && (
+            <div className="mb-6 max-w-4xl">
+              <FormError
+                message={`Đã tạo sản phẩm nhưng mới tải được ${product.images.length}/${failure.expected} ảnh. Hãy thêm ảnh còn thiếu ở mục Ảnh hoặc Màu bên dưới. ${failure.error}`}
+              />
+            </div>
           )}
           <ProductForm
             {...taxonomy}
@@ -82,6 +95,9 @@ function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
               request.reload();
             }}
           />
+          <Section title="Ảnh" empty={product.images.length === 0 && 'Chưa có ảnh. Cửa hàng đang hiện bảng màu thay cho ảnh.'}>
+            <ProductImages product={product} onSaved={request.reload} />
+          </Section>
           <Section title="Màu" empty={product.shades.length === 0 && 'Chưa có màu. Sản phẩm thử ảo cần ít nhất một màu đang bán.'}>
             {product.shades.map((shade) => (
               <Disclosure
@@ -94,12 +110,19 @@ function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
                 }
               >
                 <ShadeForm productId={id} shade={shade} onSaved={request.reload} />
+                <div className="pb-4">
+                  <ImageUpload
+                    label="Thêm ảnh cho màu này"
+                    ariaLabel={`Thêm ảnh cho màu ${shade.name}`}
+                    onUpload={async (file) => {
+                      await api.post(`/admin/products/${id}/images`, file, { ...imageConfig(file), params: { shadeId: shade.id } });
+                      request.reload();
+                    }}
+                  />
+                </div>
               </Disclosure>
             ))}
             <Disclosure summary="Thêm màu mới"><ShadeForm productId={id} onSaved={request.reload} /></Disclosure>
-          </Section>
-          <Section title="Ảnh" empty={product.images.length === 0 && 'Chưa có ảnh. Cửa hàng đang hiện bảng màu thay cho ảnh.'}>
-            <ProductImages product={product} onSaved={request.reload} />
           </Section>
           <Section title="Phiên bản (SKU)" empty={product.variants.length === 0 && 'Chưa có phiên bản.'}>
             {product.variants.map((variant) => (

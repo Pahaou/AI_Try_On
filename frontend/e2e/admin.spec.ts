@@ -60,52 +60,83 @@ test('tạo sản phẩm có màu, ảnh và SKU, đăng bán, khách thử đư
   await page.getByRole('link', { name: 'Thêm sản phẩm' }).click();
   await page.getByLabel('Tên sản phẩm').fill(name);
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Đường dẫn', { exact: true })).toHaveValue(name.toLowerCase().replaceAll(' ', '-'));
+  await expect(page.getByLabel('Đường dẫn trang')).toHaveValue(name.toLowerCase().replaceAll(' ', '-'));
   await page.getByRole('combobox', { name: 'Danh mục' }).selectOption('Son môi');
   await page.getByLabel('Thương hiệu').selectOption({ index: 1 });
   await page.getByLabel('Giá (₫)').fill('199000');
   await page.getByLabel('Loại thử ảo').selectOption('Son');
   await page.getByLabel('Mô tả').fill('Son để kiểm thử.');
   await page.getByLabel('Thành phần').fill('Sáp ong\n\nDầu jojoba');
-  await page.getByLabel('Ảnh đại diện').setInputFiles(FACE_FILE);
+  await page.getByLabel('Ảnh sản phẩm').setInputFiles(FACE_FILE);
+  await expect(page.getByRole('img', { name: 'Ảnh vừa chọn' })).toBeVisible();
+  const color = (position: number) => page.getByRole('group', { name: `Màu ${position}`, exact: true });
+  await color(1).getByLabel('Tên màu').fill('Hồng E2E');
+  await color(1).getByLabel('Mã HEX').fill('#C9737B');
+  await page.getByRole('button', { name: 'Thêm màu khác' }).click();
+  await page.getByRole('button', { name: 'Thêm màu khác' }).click();
+  await color(2).getByLabel('Tên màu').fill('Bỏ đi');
+  await page.getByRole('button', { name: 'Bỏ màu 2' }).click();
+  await color(2).getByLabel('Tên màu').fill('Cam E2E');
+  await color(2).getByLabel('Mã HEX').fill('#C2664A');
+  await color(2).getByLabel('Ảnh của màu này').setInputFiles(FACE_FILE);
   await page.getByRole('button', { name: 'Tạo sản phẩm' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+
+  for (const label of ['01 Hồng E2E', '03 Cam E2E']) await expect(page.locator('summary', { hasText: label })).toBeVisible();
+  await expect(page.getByRole('form', { name: 'Sửa ảnh 2' }).getByLabel('Hiện khi chọn màu').locator('option:checked')).toHaveText('03 Cam E2E');
 
   await page.getByText('Thêm màu mới').click();
   const shade = page.getByRole('form', { name: 'Thêm màu' });
   await shade.getByLabel('Tên màu').fill('Đỏ E2E');
-  await shade.getByLabel('Mã màu').fill('01');
+  await shade.getByLabel('Mã màu').fill('00');
   await shade.getByLabel('Mã HEX').fill('#9B1C31');
   await expect(shade.getByLabel('Chọn màu trên bảng màu')).toHaveValue('#9b1c31');
+  await shade.getByLabel('Ảnh của màu này').setInputFiles(FACE_FILE);
   await shade.getByRole('button', { name: 'Thêm màu' }).click();
-  await expect(page.getByText('01 Đỏ E2E').first()).toBeVisible();
+  await expect(page.locator('summary', { hasText: '00 Đỏ E2E' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Ảnh 3', exact: true })).toBeVisible();
 
-  const upload = page.getByRole('form', { name: 'Thêm ảnh' });
+  const upload = page.getByRole('form', { name: 'Thêm ảnh', exact: true });
   // Ảnh 1 đã có từ lúc tạo sản phẩm
   const first = page.getByRole('img', { name: 'Ảnh 1', exact: true });
   await expect(first).toBeVisible();
-  await upload.getByLabel('Tệp ảnh').setInputFiles(FACE_FILE);
-  await upload.getByRole('button', { name: 'Thêm ảnh' }).click();
-  await expect(page.getByRole('img', { name: 'Ảnh 2', exact: true })).toBeVisible();
+  // Ảnh lớn hơn giới hạn 5 MB được thu nhỏ trong trình duyệt
+  const large = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(2400, 1800);
+    const pixels = new ImageData(2400, 1800);
+    for (let i = 0; i < pixels.data.length; i++) pixels.data[i] = i % 4 === 3 ? 255 : Math.random() * 256;
+    canvas.getContext('2d')!.putImageData(pixels, 0, 0);
+    const blob = await canvas.convertToBlob({ type: 'image/png' });
+    return new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve((reader.result as string).split(',')[1]);
+      reader.readAsDataURL(blob);
+    });
+  });
+  const buffer = Buffer.from(large, 'base64');
+  expect(buffer.length).toBeGreaterThan(6 * 1024 * 1024);
+  await upload.getByLabel('Tệp ảnh').setInputFiles({ name: 'lon.png', mimeType: 'image/png', buffer });
+  const added = page.getByRole('img', { name: 'Ảnh 4', exact: true });
+  await added.scrollIntoViewIfNeeded();
+  await expect.poll(() => added.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight])).toEqual([1600, 1200]);
   const oldUrl = (await first.getAttribute('src'))!;
   const replace = page.getByRole('form', { name: 'Thay ảnh 1' });
   await replace.getByLabel('Tệp ảnh').setInputFiles(FACE_FILE);
-  await replace.getByRole('button', { name: 'Thay ảnh' }).click();
   await expect(first).not.toHaveAttribute('src', oldUrl);
   await expect(page.getByRole('img', { name: 'Ảnh 2', exact: true })).toBeVisible();
   const second = page.getByRole('form', { name: 'Sửa ảnh 2' });
-  await second.getByLabel('Hiện khi chọn màu').selectOption('01 Đỏ E2E');
-  await second.getByRole('button', { name: 'Lưu ảnh' }).click();
+  await second.getByLabel('Hiện khi chọn màu').selectOption('00 Đỏ E2E');
+  await second.getByRole('button', { name: 'Lưu màu và thứ tự' }).click();
   await expect(second.getByRole('status')).toHaveText('Đã lưu.');
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Xóa ảnh 1' }).click();
-  await expect(page.getByRole('img', { name: 'Ảnh 2', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('img', { name: 'Ảnh 4', exact: true })).toHaveCount(0);
 
   await page.getByText('Thêm phiên bản mới').click();
   const variant = page.getByRole('form', { name: 'Thêm phiên bản' });
   const sku = `E2E-${unique()}`;
   await variant.getByLabel('Mã SKU').fill(sku);
-  await variant.getByRole('combobox', { name: 'Màu' }).selectOption('01 Đỏ E2E');
+  await variant.getByRole('combobox', { name: 'Màu' }).selectOption('00 Đỏ E2E');
   await variant.getByLabel('Tồn kho').fill('5');
   await variant.getByRole('button', { name: 'Thêm phiên bản' }).click();
   await expect(page.getByText(`${sku}, còn 5`)).toBeVisible();
@@ -117,7 +148,11 @@ test('tạo sản phẩm có màu, ảnh và SKU, đăng bán, khách thử đư
 
   await page.getByRole('link', { name: 'Xem trang sản phẩm' }).click();
   await expect(page.getByText('Dầu jojoba')).toBeVisible();
-  await expect(page.getByRole('list', { name: 'Ảnh sản phẩm' }).getByRole('img')).toHaveCount(1);
+  const gallery = page.getByRole('list', { name: 'Ảnh sản phẩm' }).getByRole('img');
+  // Hai ảnh của màu 00 và một ảnh chung
+  await expect(gallery).toHaveCount(3);
+  await page.getByRole('main').getByText('Cam E2E').click();
+  await expect(gallery).toHaveCount(1);
   await page.getByRole('main').getByRole('link', { name: /Thử/ }).first().click();
   await expect(page).toHaveURL(/\/try-on\?shade=/);
   const finished = page.waitForResponse((r) => r.url().includes('/tryon/sessions/') && r.request().method() === 'PATCH', { timeout: 60_000 });
@@ -136,11 +171,13 @@ test('tạo sản phẩm mà tải ảnh lỗi: sản phẩm vẫn còn, đượ
   await page.getByRole('combobox', { name: 'Danh mục' }).selectOption('Son môi');
   await page.getByLabel('Thương hiệu').selectOption({ index: 1 });
   await page.getByLabel('Giá (₫)').fill('1000');
+  await page.getByLabel('Tên màu').fill('Đỏ');
+  await page.getByLabel('Mã HEX').fill('#B3202C');
   // Đuôi .jpg nhưng nội dung không phải ảnh
-  await page.getByLabel('Ảnh đại diện').setInputFiles({ name: 'hong.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('hỏng') });
+  await page.getByLabel('Ảnh sản phẩm').setInputFiles({ name: 'hong.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('hỏng') });
   await page.getByRole('button', { name: 'Tạo sản phẩm' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
-  await expect(page.getByRole('alert')).toContainText('chưa tải được ảnh. Hãy thêm lại ở mục Ảnh bên dưới. Chỉ nhận ảnh JPEG');
+  await expect(page.getByRole('alert')).toContainText('mới tải được 0/1 ảnh. Hãy thêm ảnh còn thiếu ở mục Ảnh hoặc Màu bên dưới. Chỉ nhận ảnh JPEG');
   await page.goto(`/admin/products?q=${encodeURIComponent(name)}`);
   await expect(page.getByText('chưa có ảnh')).toBeVisible();
 });
@@ -151,7 +188,6 @@ test('ảnh danh mục: đặt thì hiện trên trang chủ, gỡ thì trở l�
   const row = page.getByRole('listitem').filter({ has: page.locator('summary', { hasText: 'Son môi' }) });
   await row.locator('summary').click();
   await row.getByLabel('Tệp ảnh').setInputFiles(FACE_FILE);
-  await row.getByRole('button', { name: 'Thêm ảnh' }).click();
   await expect(row.getByRole('img', { name: 'Ảnh danh mục Son môi' })).toBeVisible();
 
   const tile = page.getByRole('region', { name: 'Danh mục' }).getByRole('link', { name: 'Son môi' }).locator('img');
@@ -211,7 +247,6 @@ test('bài Beauty Tips: bản nháp, đăng lên trang chủ, rồi xóa', async
   await expect(page.getByRole('link', { name: 'Xem bài đã đăng' })).toBeVisible();
   const editUrl = page.url();
   await page.getByLabel('Tệp ảnh').setInputFiles(FACE_FILE);
-  await page.getByRole('button', { name: 'Thêm ảnh' }).click();
   await expect(page.getByRole('img', { name: 'Ảnh hiện tại' })).toBeVisible();
 
   await page.goto('/');

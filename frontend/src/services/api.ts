@@ -29,6 +29,8 @@ export const imageConfig = (image: Blob) => ({ headers: { 'Content-Type': image.
 /** Thông báo lỗi để hiện cho người dùng. */
 export function errorMessage(error: unknown): string {
   if (isAxiosError(error)) {
+    // Nginx và Vercel tự chặn tệp quá lớn trước khi tới API, nên không có thông báo kèm theo
+    if (error.response?.status === 413) return 'Tệp quá lớn. Hãy chọn ảnh dưới 5 MB.';
     return error.response?.data?.error?.message ?? 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
   }
   console.error(error);
