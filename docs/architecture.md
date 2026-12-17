@@ -138,6 +138,8 @@ Trình duyệt chỉ cho dùng camera trên HTTPS hoặc `localhost`. Thử bằ
 
 `vercel.json` mô tả toàn bộ: giao diện là tệp tĩnh, cả API là một hàm (`api/index.mjs`) ở Singapore, cạnh database Neon. `scripts/build-vercel.mjs` chạy migration và seed trước khi build giao diện, chỉ ở bản chính thức.
 
+Mỗi lần đẩy lên nhánh `main`, Vercel tự build và cập nhật website. Build lỗi thì bản đang chạy giữ nguyên, nhưng migration đã chạy thì không tự lùi lại. Nhánh khác chỉ có bản xem trước, không nối với database.
+
 Khác với Docker:
 
 - Không có tiến trình chạy liên tục. Việc làm sau khi trả lời (xóa ảnh, gửi email) phải bọc trong `waitUntil`. Tác vụ dọn ảnh do Vercel gọi `GET /api/v1/cron/clean-media` mỗi ngày một lần, là mức tối đa của gói miễn phí, nên ảnh gốc hết hạn có thể còn thêm tới một ngày.
