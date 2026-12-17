@@ -1,7 +1,7 @@
 {
   "name": "ai-beauty-virtual-try-on",
   "private": true,
-  "engines": { "node": ">=24" },
+  "engines": { "node": "24.x" },
   "workspaces": ["frontend", "backend", "ai-engine"],
   "scripts": {
     "dev:frontend": "npm run dev --workspace frontend",

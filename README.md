@@ -53,7 +53,7 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 - AI: MediaPipe Face Landmarker, Canvas API, chạy trong trình duyệt.
 - Ảnh: Cloudinary. Điền ba biến `CLOUDINARY_*` trong `.env`; Cloud name nằm ở trang Dashboard, không phải tên dự án. Bỏ trống thì website vẫn chạy, chỉ không lưu được ảnh.
 - Trợ lý tư vấn: Google Gemini. Tạo khóa ở https://aistudio.google.com/apikey rồi điền `GEMINI_API_KEY` trong `.env`. Bỏ trống thì website vẫn chạy, chỉ không có trợ lý. Đọc [điều kiện sử dụng](docs/architecture.md#6-trợ-lý-tư-vấn-dùng-google-gemini) trước khi mở cho người ngoài.
-- Triển khai: Docker Compose, hoặc Vercel với database Neon, xem [hướng dẫn](docs/architecture.md#chạy-trên-vercel).
+- Triển khai: Docker Compose, hoặc Vercel với database Neon, xem [hướng dẫn](docs/architecture.md#chạy-trên-vercel). Bản đang chạy: https://ai-beauty-tryon.vercel.app
 
 ## Tài liệu
 

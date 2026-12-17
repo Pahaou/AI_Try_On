@@ -87,6 +87,8 @@ Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn
 
 ## Giai đoạn 10: Hoàn thiện
 
+- [x] Đưa website lên Vercel, kiểm tra trên địa chỉ thật.
+- [ ] Nối dịch vụ gửi email thật để bật lại quên mật khẩu trên Vercel.
 - [ ] Giỏ hàng và đơn hàng, nếu nằm trong phạm vi.
 - [ ] E2E toàn hệ thống, rà soát bảo mật, hiệu năng, khả năng tiếp cận.
 

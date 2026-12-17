@@ -42,7 +42,8 @@ async function seedSampleCatalog() {
           }))
         });
       }
-    });
+      // Máy build ở xa database nên mỗi lệnh có thể mất vài trăm mili giây, mặc định 5 giây là không đủ
+    }, { timeout: 60_000 });
   }
 }
 
