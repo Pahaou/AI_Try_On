@@ -1,18 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType, useOutletContext } from 'react-router-dom';
+import { Assistant } from '../features/assistant/Assistant';
 import { useApi } from '../hooks/useApi';
 import { refreshSession, useAuth } from '../stores/auth';
 import { clearFavorites, loadFavorites } from '../stores/favorites';
 import { clearUnread, loadUnread } from '../stores/notifications';
-import type { Named } from '../types/catalog';
+import type { Category } from '../types/catalog';
 import { Footer } from './Footer';
 import { Header } from './Header';
 
 /** Danh mục đã tải cho menu, dùng lại ở các trang con. undefined khi chưa có. */
-export const useCategories = () => useOutletContext<Named[] | undefined>();
+export const useCategories = () => useOutletContext<Category[] | undefined>();
 
 export function Layout() {
-  const { data: categories } = useApi<Named[]>('/categories');
+  const { data: categories } = useApi<Category[]>('/categories');
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
   const main = useRef<HTMLElement>(null);
@@ -50,6 +51,7 @@ export function Layout() {
         <Outlet context={categories} />
       </main>
       <Footer categories={categories} />
+      {!pathname.startsWith('/admin') && <Assistant />}
     </div>
   );
 }

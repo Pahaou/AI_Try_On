@@ -54,7 +54,7 @@ export const findCategories = () =>
   prisma.category.findMany({
     where: { OR: [hasPublicProduct, { children: { some: hasPublicProduct } }] },
     orderBy: { name: 'asc' },
-    select: namedSelect
+    select: { ...namedSelect, imageStorageKey: true }
   });
 
 export const findBrands = () =>

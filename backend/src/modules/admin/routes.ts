@@ -23,10 +23,11 @@ adminRouter.patch('/shades/:id', catalog.updateShade);
 adminRouter.post('/products/:id/variants', catalog.createVariant);
 adminRouter.patch('/variants/:id', catalog.updateVariant);
 adminRouter.post('/products/:id/images', imageBody, catalog.createImage);
-adminRouter.route('/images/:id').patch(catalog.updateImage).delete(catalog.deleteImage);
+adminRouter.route('/images/:id').put(imageBody, catalog.setImageFile).patch(catalog.updateImage).delete(catalog.deleteImage);
 
 adminRouter.route('/categories').get(catalog.listCategories).post(catalog.createCategory);
 adminRouter.route('/categories/:id').patch(catalog.updateCategory).delete(catalog.deleteCategory);
+adminRouter.route('/categories/:id/image').put(imageBody, catalog.setCategoryImage).delete(catalog.removeCategoryImage);
 adminRouter.route('/brands').get(catalog.listBrands).post(catalog.createBrand);
 adminRouter.route('/brands/:id').patch(catalog.updateBrand).delete(catalog.deleteBrand);
 

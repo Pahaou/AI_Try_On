@@ -16,7 +16,8 @@ export default defineConfig({
       CLOUDINARY_API_URL: 'http://cloudinary.invalid',
       CLOUDINARY_CLOUD_NAME: 'test-cloud',
       CLOUDINARY_API_KEY: 'test-key',
-      CLOUDINARY_API_SECRET: 'test-secret'
+      CLOUDINARY_API_SECRET: 'test-secret',
+      GEMINI_API_KEY: 'gemini-test-key'
     },
     // Các file test dùng chung một database
     fileParallelism: false

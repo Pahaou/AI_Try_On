@@ -4,7 +4,7 @@ import type { Named } from '../types/catalog';
 export function Footer({ categories = [] }: { categories?: Named[] }) {
   return (
     <footer className="mt-20 bg-brown text-cream [&_:focus-visible]:outline-cream">
-      <div className="container-page flex flex-col gap-8 py-12 md:flex-row md:justify-between">
+      <div className="container-page flex flex-col gap-8 pb-24 pt-12 md:flex-row md:justify-between">
         <div className="max-w-sm">
           <p className="font-semibold tracking-[0.12em]">MAI BEAUTY</p>
           <p className="mt-3 text-sm leading-relaxed">

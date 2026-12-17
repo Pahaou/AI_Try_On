@@ -13,7 +13,8 @@
          │ REST /api/v1: catalog, phiên thử, ảnh chỉ khi đã đồng ý
          ▼
    Express API ── Prisma ── PostgreSQL
-         └── Cloudinary (ảnh sản phẩm công khai, ảnh người dùng riêng tư)
+         ├── Cloudinary (ảnh sản phẩm công khai, ảnh người dùng riêng tư)
+         └── Google Gemini (câu hỏi cho trợ lý và danh sách sản phẩm đang bán)
 ```
 
 ## Quyết định chính
@@ -74,6 +75,20 @@ Database và Cloudinary không chung transaction, nên thứ tự thao tác là:
 
 Khóa ngoại `tryon_results → tryon_sessions` là `RESTRICT`, nên không thể xóa phiên khi ảnh kết quả chưa được dọn.
 
+### 6. Trợ lý tư vấn dùng Google Gemini
+
+Backend gửi hội thoại kèm danh sách sản phẩm đang bán tới model `gemini-3.5-flash-lite`, nhận về câu trả lời và slug các sản phẩm gợi ý. Slug không có trong database bị bỏ, nên thẻ sản phẩm luôn là hàng thật. Phần chữ của câu trả lời chỉ được ràng buộc bằng chỉ dẫn, không kiểm chứng được hoàn toàn.
+
+- Gửi `store: false`, vì mặc định Google giữ hội thoại từ 1 đến 55 ngày. Backend không ghi hội thoại vào database hay log.
+- Mỗi câu hỏi gửi tối đa 200 sản phẩm mới nhất. Catalog lớn hơn thì phải tìm sản phẩm liên quan trước khi gửi.
+- Model quá tải (503) thì thử lại một lần rồi chuyển sang `gemini-3.1-flash-lite`. Hết hạn mức (429; gói miễn phí cho 15 câu mỗi phút với từng model) thì chuyển ngay. Vẫn lỗi thì báo lỗi, không có câu trả lời soạn sẵn.
+
+[Điều khoản của Google](https://aistudio.google.com/docs/terms), đọc ngày 2026-12-17, có những điểm phải giữ:
+
+- Gói miễn phí: Google dùng nội dung để cải thiện sản phẩm và có thể có người đọc. Gói trả phí thì không dùng để cải thiện sản phẩm, nhưng vẫn ghi log trong thời gian có hạn.
+- Không dùng cho website hướng tới hoặc dễ có người dưới 18 tuổi truy cập. Khung tư vấn ghi rõ điều này nhưng không xác minh tuổi.
+- Không tư vấn y tế. Phục vụ người dùng ở EEA, Thụy Sĩ hoặc Anh thì phải dùng gói trả phí.
+
 ## Cấu trúc source code
 
 ```text
@@ -89,7 +104,7 @@ AI-Try-On/
 │   │   ├── modules/     # auth, catalog, tryon, media, favorites, reviews, posts, assistant, admin
 │   │   ├── middleware/  # auth, role, validate, rate limit, error
 │   │   ├── config/      # đọc và kiểm tra biến môi trường
-│   │   ├── services/    # cloudinary, email
+│   │   ├── services/    # cloudinary, gemini, email
 │   │   ├── db.ts
 │   │   ├── app.ts       # cấu hình Express, test import trực tiếp
 │   │   └── server.ts    # mở cổng
@@ -147,4 +162,4 @@ Trình duyệt chỉ cho dùng camera trên HTTPS hoặc `localhost`. Thử bằ
 | Thiết bị yếu hoặc khác biệt trình duyệt | Trung bình | Giảm độ phân giải camera, chuyển CPU khi GPU lỗi, kiểm thử Safari iOS |
 | Model và WASM nặng ở lần tải đầu | Trung bình | Chỉ tải khi vào trang thử, tự host, cache dài hạn, hiện tiến độ |
 | Lộ hoặc sót ảnh khuôn mặt | Cao | Mục 4 và 5 ở trên, có kiểm thử lỗi giữa chừng |
-| Chatbot bịa sản phẩm | Trung bình | Chỉ trả sản phẩm có ID tồn tại trong database |
+| Chatbot bịa sản phẩm | Trung bình | Thẻ sản phẩm chỉ lấy từ database; mục 6 ở trên |

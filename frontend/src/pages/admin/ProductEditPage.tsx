@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { FormError } from '../../components/Field';
 import { Disclosure } from '../../features/admin/Disclosure';
 import { Loaded } from '../../features/admin/Loaded';
 import { ProductForm } from '../../features/admin/ProductForm';
@@ -8,7 +9,7 @@ import { ShadeForm } from '../../features/admin/ShadeForm';
 import { VariantForm } from '../../features/admin/VariantForm';
 import { useApi } from '../../hooks/useApi';
 import { usePageTitle } from '../../hooks/usePageTitle';
-import { api } from '../../services/api';
+import { api, errorMessage, imageConfig } from '../../services/api';
 import type { AdminProduct, TaxonomyRow } from '../../types/admin';
 
 export function ProductEditPage() {
@@ -43,12 +44,15 @@ function NewProduct(taxonomy: Taxonomy) {
   return (
     <>
       <h1 className="mb-6 mt-2 font-display text-3xl">Thêm sản phẩm</h1>
-      <p className="mb-6 max-w-prose">Tạo sản phẩm trước, rồi thêm màu và phiên bản ở bước sau.</p>
+      <p className="mb-6 max-w-prose">Tạo sản phẩm trước, rồi thêm màu, phiên bản và ảnh cho từng màu ở bước sau.</p>
       <ProductForm
         {...taxonomy}
-        onSave={async (body) => {
+        onSave={async (body, image) => {
           const { data } = await api.post<{ id: string }>('/admin/products', body);
-          navigate(`/admin/products/${data.id}`, { replace: true });
+          const path = `/admin/products/${data.id}`;
+          // Sản phẩm đã tạo xong, nên ảnh lỗi thì vẫn sang trang sửa để tải lại, không gửi lại form
+          const imageError = image.size > 0 && (await api.post(`${path}/images`, image, imageConfig(image)).then(() => '', errorMessage));
+          navigate(path, { replace: true, state: imageError });
         }}
       />
     </>
@@ -57,6 +61,7 @@ function NewProduct(taxonomy: Taxonomy) {
 
 function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
   const request = useApi<AdminProduct>(`/admin/products/${id}`);
+  const imageError = useLocation().state as string | null;
   usePageTitle(request.data?.name);
   return (
     <Loaded api={request}>
@@ -65,6 +70,9 @@ function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
           <h1 className="mb-6 mt-2 break-words font-display text-3xl">{product.name}</h1>
           {product.status === 'ACTIVE' && (
             <p className="mb-4"><Link to={`/products/${product.slug}`} className="text-link">Xem trang sản phẩm</Link></p>
+          )}
+          {imageError && product.images.length === 0 && (
+            <div className="mb-6 max-w-4xl"><FormError message={`Đã tạo sản phẩm nhưng chưa tải được ảnh. Hãy thêm lại ở mục Ảnh bên dưới. ${imageError}`} /></div>
           )}
           <ProductForm
             {...taxonomy}

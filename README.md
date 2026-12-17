@@ -4,12 +4,12 @@ Website mỹ phẩm cho phép chọn sản phẩm từ catalog, tải ảnh ho�
 
 ## Trạng thái
 
-Đã có nền tảng, thử son, má hồng, phấn mắt và kem nền (Giai đoạn 2, 7), catalog, trang chủ, tài khoản (Giai đoạn 1, 3, 4) và khu vực quản trị (Giai đoạn 6, trừ ảnh sản phẩm). Còn lại ở [roadmap](tasks/todo.md).
+Đã có nền tảng, thử son, má hồng, phấn mắt và kem nền (Giai đoạn 2, 7), catalog, trang chủ, tài khoản (Giai đoạn 1, 3, 4) và lưu ảnh (Giai đoạn 5), khu vực quản trị (Giai đoạn 6), cộng đồng (Giai đoạn 8) và trợ lý tư vấn (Giai đoạn 9). Còn lại ở [roadmap](tasks/todo.md).
 
 | Phần | Đã có | Chưa có |
 |---|---|---|
-| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử màu bằng ảnh tải lên hoặc ảnh chụp từ camera, lưu và chia sẻ kết quả, tài khoản, yêu thích, đánh giá, Beauty Tips, cộng đồng, thông báo, khu vực quản trị | Beauty Assistant, giỏ hàng |
-| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, lưu ảnh riêng tư, xác thực, yêu thích, đánh giá, Beauty Tips, cộng đồng, báo cáo, thông báo và các API quản trị | Beauty Assistant, giỏ hàng |
+| Frontend | Trang chủ, danh sách và chi tiết sản phẩm, thử màu bằng ảnh tải lên hoặc ảnh chụp từ camera, lưu và chia sẻ kết quả, tài khoản, yêu thích, đánh giá, Beauty Tips, cộng đồng, thông báo, trợ lý tư vấn, khu vực quản trị | Giỏ hàng |
+| Backend | `health`, `categories`, `brands`, `products` (chỉ đọc), ghi nhận phiên thử, lưu ảnh riêng tư, xác thực, yêu thích, đánh giá, Beauty Tips, cộng đồng, báo cáo, thông báo, trợ lý tư vấn và các API quản trị | Giỏ hàng |
 | Database | 26 bảng, migration, seed mẫu | |
 | AI Engine | Lipstick, Blush, Eyeshadow, Foundation | Thử nhiều loại cùng lúc, phát hiện vùng bị che |
 | Docker | Frontend, backend, PostgreSQL, hộp thư giả Mailpit | |
@@ -41,6 +41,7 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 | `npm run fetch-models --workspace ai-engine` | Tải model AI vào `frontend/public/mediapipe`. Tự chạy trước `dev:frontend` và `build` |
 | `npm run evaluate --workspace ai-engine` | Đo chất lượng AI trên bộ ảnh đánh giá (cần Chrome) |
 | `npm run db:migrate --workspace backend` | Tạo migration sau khi sửa schema |
+| `npm run db:sample-images --workspace backend` | Đưa ảnh của catalog mẫu lên Cloudinary. Chạy một lần sau khi điền `CLOUDINARY_*`; bỏ qua sản phẩm, danh mục đã có ảnh |
 
 Đổi `POSTGRES_PASSWORD` sau lần chạy đầu không có tác dụng, vì PostgreSQL chỉ đọc nó khi tạo volume.
 
@@ -51,6 +52,7 @@ npm run dev:frontend   # http://localhost:5173, chạy ở terminal khác
 - Database: PostgreSQL.
 - AI: MediaPipe Face Landmarker, Canvas API, chạy trong trình duyệt.
 - Ảnh: Cloudinary. Điền ba biến `CLOUDINARY_*` trong `.env`; Cloud name nằm ở trang Dashboard, không phải tên dự án. Bỏ trống thì website vẫn chạy, chỉ không lưu được ảnh.
+- Trợ lý tư vấn: Google Gemini. Tạo khóa ở https://aistudio.google.com/apikey rồi điền `GEMINI_API_KEY` trong `.env`. Bỏ trống thì website vẫn chạy, chỉ không có trợ lý. Đọc [điều kiện sử dụng](docs/architecture.md#6-trợ-lý-tư-vấn-dùng-google-gemini) trước khi mở cho người ngoài.
 - Triển khai: Docker Compose.
 
 ## Tài liệu

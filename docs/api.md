@@ -17,7 +17,7 @@
 | 413, 415 | `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA` |
 | 429 | `RATE_LIMITED` |
 | 500 | `INTERNAL_ERROR` |
-| 502, 503 | `STORAGE_FAILED` (Cloudinary lỗi), `STORAGE_UNAVAILABLE` (chưa có khóa Cloudinary) |
+| 502, 503 | `STORAGE_FAILED` (Cloudinary lỗi), `STORAGE_UNAVAILABLE` (chưa có khóa Cloudinary), `ASSISTANT_FAILED` (Gemini lỗi hoặc không trả lời), `ASSISTANT_BUSY` (Gemini quá tải hoặc hết hạn mức), `ASSISTANT_UNAVAILABLE` (chưa có khóa Gemini) |
 
 Tài nguyên riêng tư của người khác trả 404, không trả 403, để không lộ sự tồn tại.
 
@@ -48,7 +48,7 @@ Giới hạn theo IP: 10 lần sai mật khẩu mỗi 15 phút, 20 lần đăng 
 | `GET /products/:id` | K | Nhận UUID hoặc slug. Gồm màu, SKU, ảnh, thành phần, hướng dẫn. Mỗi SKU có `price` đã tính và `inStock`, không có số tồn kho |
 | `GET /products/:id/shades` | K | `[{id, code, name, hexColor, finish, coverage}]` |
 | `GET /products/:id/reviews` | K | Chỉ đánh giá đã duyệt. Danh sách có thêm `averageRating`, mỗi mục có `authorName` |
-| `GET /categories`, `GET /brands` | K | Chỉ trả mục đang có sản phẩm bán |
+| `GET /categories`, `GET /brands` | K | Chỉ trả mục đang có sản phẩm bán. Danh mục có `imageUrl`, null nếu chưa có ảnh |
 
 Ảnh trả về dạng `url`, không trả `storageKey`. Không trả `deletedAt` hay trạng thái nội bộ.
 
@@ -117,7 +117,10 @@ Bài mới và bài vừa sửa ở trạng thái `PENDING` tới khi được d
 
 ## Beauty Assistant
 
-`POST /assistant/messages` `{messages: [{role, content}]}` → `{reply, products: [...]}`. Quyền K, có giới hạn tần suất và độ dài. Hội thoại không được lưu.
+`POST /assistant/messages` `{messages: [{role, content}]}` → `{reply, products: [...]}`. Quyền K, 40 câu hỏi mỗi giờ cho một IP. Hội thoại không được lưu.
+
+- `messages` có từ 1 đến 20 tin, tin cuối phải là của khách. `role` là `user` (tối đa 500 ký tự) hoặc `assistant` (tối đa 2000 ký tự).
+- `products` có tối đa 4 sản phẩm đang bán, cùng cấu trúc với `GET /products`.
 
 ## Admin
 
@@ -129,8 +132,9 @@ Mọi endpoint yêu cầu vai trò ADMIN, kiểm tra ở router `/admin`. Giá t
 | `GET, POST /admin/products`, `GET, PATCH /admin/products/:id` | Lọc theo `q`, `status`. Lưu trữ bằng `status: "ARCHIVED"`, không có xóa. `ingredients` là mảng tên theo thứ tự, thay toàn bộ khi sửa |
 | `POST /admin/products/:id/shades`, `PATCH /admin/shades/:id` | Ngừng bán bằng `isActive: false` |
 | `POST /admin/products/:id/variants`, `PATCH /admin/variants/:id` | |
-| `POST /admin/products/:id/images?shadeId=`, `PATCH, DELETE /admin/images/:id` | Body nhị phân khi tạo. Sửa: `{shadeId?, sortOrder?}`. Ảnh có `sortOrder` nhỏ nhất là ảnh đại diện |
+| `POST /admin/products/:id/images?shadeId=`, `PUT, PATCH, DELETE /admin/images/:id` | Thêm (POST) và thay tệp (PUT): body nhị phân, thay tệp giữ nguyên màu và thứ tự. PATCH: `{shadeId?, sortOrder?}`. Ảnh có `sortOrder` nhỏ nhất là ảnh đại diện |
 | `GET, POST, PATCH, DELETE /admin/categories`, `/admin/brands` | 409 nếu còn sản phẩm. Danh mục có tối đa hai cấp |
+| `PUT, DELETE /admin/categories/:id/image` | Đặt, thay hoặc gỡ ảnh danh mục. Body nhị phân |
 | `GET /admin/users`, `PATCH /admin/users/:id` | Tìm theo `q`. `{status?, roles?}`, không áp dụng cho chính mình. Khóa tài khoản sẽ đóng mọi phiên của người đó |
 | `GET /admin/reviews`, `PATCH /admin/reviews/:id` | Duyệt hoặc ẩn |
 | `GET, POST /admin/posts`, `GET, PATCH, DELETE /admin/posts/:id` | Soạn Beauty Tips: `{title, slug, body, status}`, `body` là văn bản thuần, `PENDING` là bản nháp. |

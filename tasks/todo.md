@@ -63,6 +63,7 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 - [x] Quản lý sản phẩm, màu, phiên bản, danh mục, thương hiệu.
 - [x] Tải ảnh sản phẩm và ảnh bài viết.
+- [x] Ảnh danh mục, thay ảnh sản phẩm, chọn ảnh ngay khi tạo sản phẩm, ảnh cho catalog mẫu.
 - [x] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips; khu vực Beauty Tips trên trang chủ.
 - [x] Thống kê lượt thử.
 
@@ -81,7 +82,8 @@ Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn
 
 ## Giai đoạn 9: Beauty Assistant
 
-- [ ] Tư vấn dựa trên catalog, kiểm thử không bịa sản phẩm.
+- [x] Tư vấn dựa trên catalog, kiểm thử không bịa sản phẩm.
+- [x] Hỏi thử với Gemini thật.
 
 ## Giai đoạn 10: Hoàn thiện
 
@@ -94,5 +96,5 @@ Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn
 |---|---|---|
 | Dịch vụ gửi email thật? | Khi triển khai | Đang dùng hộp thư giả Mailpit; đặt `DOCKER_SMTP_URL` và `MAIL_FROM` để đổi |
 | Thời hạn lưu ảnh? | Khi triển khai | Đang dùng: ảnh gốc 30 ngày, kết quả tới khi người dùng xóa |
-| Chatbot dùng mô hình ngôn ngữ nào? | Giai đoạn 9 | Không có mặc định, cần chọn nhà cung cấp |
+| Gemini gói miễn phí hay trả phí? | Khi triển khai | Đã chọn Google Gemini. Gói miễn phí cho Google dùng nội dung chat, xem mục 6 của [kiến trúc](../docs/architecture.md) |
 | Có làm giỏ hàng và đặt hàng không? | Giai đoạn 10 | Chỉ giữ bảng trong database |

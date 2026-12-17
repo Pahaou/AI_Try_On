@@ -15,7 +15,8 @@ Mỹ phẩm Hàn Quốc hiện đại: tối giản, thanh lịch, tự nhiên. 
 
 - Các giá trị trên lấy từ giao diện hiện có, trừ `pink` là đề xuất mới. Khi triển khai đưa hết vào Tailwind theme.
 - Tiêu đề Playfair Display, nội dung Be Vietnam Pro, cả hai có đủ dấu tiếng Việt và được tự host.
-- Sản phẩm chưa có ảnh thì hiện các dải màu thật của nó, không dùng ảnh minh họa.
+- Sản phẩm chưa có ảnh thì hiện các dải màu thật của nó, không dùng ảnh minh họa. Chưa danh mục nào có ảnh thì trang chủ hiện danh sách chữ.
+- Ảnh của catalog mẫu là ảnh dựng 3D của dự án, mỗi màu một ảnh theo đúng mã HEX trong database. Ảnh sản phẩm nên vuông và chừa lề hai bên, vì thẻ sản phẩm cắt theo tỷ lệ 4:5.
 - Cỡ chữ nội dung tối thiểu 14 px.
 - Icon dùng `lucide-react`, không dùng emoji.
 - Góc vuông hoặc bo tối đa 4 px. Không dùng gradient trang trí.
@@ -50,7 +51,7 @@ Chỉ học cấu trúc, không dùng logo, ảnh hay nội dung.
 | `/notifications` | Thông báo |
 | `/admin` | Tổng quan; `/admin/products`, `categories`, `brands`, `reviews`, `community`, `reports`, `posts`, `users` |
 
-Beauty Assistant là một khung mở từ góc màn hình, không phải trang riêng. Trang chi tiết dùng slug trên URL, nên `GET /products/:id` sẽ nhận cả UUID lẫn slug.
+Beauty Assistant là một khung mở từ góc màn hình, không phải trang riêng, có ở mọi trang trừ khu vực quản trị. Hội thoại giữ nguyên khi sang trang khác và mất khi tải lại. Trang chi tiết dùng slug trên URL, nên `GET /products/:id` sẽ nhận cả UUID lẫn slug.
 
 ## Trang AI Try-On
 

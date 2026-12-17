@@ -13,6 +13,8 @@ export type ProductRow = {
   isFeatured: boolean;
   category: { name: string };
   brand: { name: string };
+  /** Ảnh đại diện */
+  imageUrl: string | null;
   shadeCount: number;
   variantCount: number;
 };
@@ -49,8 +51,15 @@ export type AdminProduct = {
   images: AdminImage[];
 };
 
-/** Danh mục hoặc thương hiệu; chỉ danh mục có parentId. */
-export type TaxonomyRow = { id: string; name: string; slug: string; parentId?: string | null; productCount: number };
+/** Danh mục hoặc thương hiệu; chỉ danh mục có parentId và imageUrl. */
+export type TaxonomyRow = {
+  id: string;
+  name: string;
+  slug: string;
+  parentId?: string | null;
+  imageUrl?: string | null;
+  productCount: number;
+};
 
 export type UserRow = {
   id: string;

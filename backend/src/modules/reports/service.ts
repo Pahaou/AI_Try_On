@@ -1,7 +1,7 @@
 import type { ReportStatus } from '@prisma/client';
 import { HttpError } from '../../middleware/error.js';
 import * as community from '../community/service.js';
-import { withImageUrl } from '../posts/service.js';
+import { withImageUrl } from '../../services/cloudinary.js';
 import * as reviews from '../reviews/service.js';
 import * as repository from './repository.js';
 import type { ReportInput } from './validators.js';

@@ -152,15 +152,16 @@ model PasswordResetToken {
 // ---------- Product ----------
 
 model Category {
-  id        String     @id @default(uuid()) @db.Uuid
-  name      String     @db.VarChar(120)
-  slug      String     @unique @db.VarChar(140)
-  parentId  String?    @map("parent_id") @db.Uuid
-  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
-  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Category[] @relation("CategoryTree")
-  products  Product[]
+  id              String     @id @default(uuid()) @db.Uuid
+  name            String     @db.VarChar(120)
+  slug            String     @unique @db.VarChar(140)
+  parentId        String?    @map("parent_id") @db.Uuid
+  imageStorageKey String?    @map("image_storage_key") @db.VarChar(500)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  parent          Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children        Category[] @relation("CategoryTree")
+  products        Product[]
 
   @@map("categories")
 }

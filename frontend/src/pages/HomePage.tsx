@@ -19,6 +19,7 @@ const STEPS = [
 export function HomePage() {
   usePageTitle();
   const categories = useCategories();
+  const hasImages = categories?.some(({ imageUrl }) => imageUrl);
   return (
     <>
       <Hero />
@@ -38,11 +39,17 @@ export function HomePage() {
       {categories && categories.length > 0 && (
         <section aria-labelledby="categories" className="container-page pt-16">
           <h2 id="categories" className="font-display text-3xl">Danh mục</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-x-6 lg:grid-cols-4">
-            {categories.map(({ id, name }) => (
-              <li key={id} className="border-t border-line">
-                <Link to={`/products?categoryId=${id}`} className="flex min-h-16 items-center text-lg underline-offset-4 hover:underline">
-                  {name}
+          <ul className="mt-6 grid grid-cols-2 gap-6 lg:grid-cols-4">
+            {categories.map(({ id, name, imageUrl }) => (
+              <li key={id} className={hasImages ? undefined : 'border-t border-line'}>
+                <Link to={`/products?categoryId=${id}`} className="block text-lg underline-offset-4 hover:underline">
+                  {/* Một danh mục có ảnh thì các danh mục còn lại giữ ô trống, để tên vẫn thẳng hàng */}
+                  {hasImages && (
+                    <span className="block aspect-square bg-nude">
+                      {imageUrl && <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                    </span>
+                  )}
+                  <span className="flex min-h-14 items-center">{name}</span>
                 </Link>
               </li>
             ))}

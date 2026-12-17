@@ -12,6 +12,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy && prisma db seed",
+    "db:sample-images": "tsx prisma/sample-images.ts",
     "db:setup": "npm run db:generate && npm run db:deploy"
   },
   "dependencies": {

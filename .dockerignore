@@ -9,3 +9,4 @@ tasks
 ai-engine/evaluation
 frontend/public/mediapipe
 frontend/e2e
+backend/prisma/sample-images

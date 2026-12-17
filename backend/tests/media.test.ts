@@ -284,12 +284,62 @@ describe('ảnh của cửa hàng', () => {
     const other = await prisma.productShade.findFirstOrThrow({ where: { productId: { not: productId } } });
     expect((await call('patch', `/admin/images/${first.id}`, admin, { shadeId: other.id })).status).toBe(409);
 
+    // Thay ảnh: giữ dòng, màu và thứ tự; chỉ đổi tệp
+    const row = () => prisma.productImage.findUniqueOrThrow({ where: { id: second.id } });
+    const old = await row();
+    expect((await call('put', `/admin/images/${second.id}`, lan, PNG)).status).toBe(403);
+    expect((await call('put', `/admin/images/${second.id}`, admin, Buffer.from('không phải ảnh'))).status).toBe(415);
+    expect((await call('put', `/admin/images/${crypto.randomUUID()}`, admin, PNG)).status).toBe(404);
+    down = 'upload';
+    expect((await call('put', `/admin/images/${second.id}`, admin, PNG)).status).toBe(502);
+    expect(await row()).toEqual(old);
+    down = null;
+    await ok('put', `/admin/images/${second.id}`, admin, PNG);
+    const { storageKey, shadeId: keptShade, sortOrder } = await row();
+    expect([keptShade, sortOrder]).toEqual([old.shadeId, old.sortOrder]);
+    expect([stored.size, stored.has(`upload/${old.storageKey}`), stored.get(`upload/${storageKey}`)]).toEqual([2, false, PNG]);
+    const listed = (await ok('get', '/admin/products?limit=48', admin)).items;
+    expect(listed.find(({ id }: { id: string }) => id === productId).imageUrl).toContain(storageKey);
+    expect(JSON.stringify(listed)).not.toContain('storageKey');
+
     down = 'destroy';
     expect((await call('delete', `/admin/images/${first.id}`, admin)).status).toBe(502);
     expect(await publicImages()).toHaveLength(2);
     down = null;
     for (const { id } of [first, second]) await ok('delete', `/admin/images/${id}`, admin);
     expect([await publicImages(), stored.size]).toEqual([[], 0]);
+  });
+
+  it('đặt, thay và gỡ ảnh danh mục; xóa danh mục thì xóa ảnh', async () => {
+    const lips = await prisma.category.findUniqueOrThrow({ where: { slug: 'son-moi' } });
+    const path = `/admin/categories/${lips.id}`;
+    const imageUrl = async () => (await ok('get', '/categories')).find(({ id }: { id: string }) => id === lips.id).imageUrl as string | null;
+    expect(await imageUrl()).toBeNull();
+    expect((await call('put', `${path}/image`, lan, JPEG)).status).toBe(403);
+    expect((await call('put', `/admin/categories/${crypto.randomUUID()}/image`, admin, JPEG)).status).toBe(404);
+    await ok('put', `${path}/image`, admin, JPEG);
+    const before = await imageUrl();
+    // Ảnh mới đã lưu thì không xóa được ảnh cũ cũng không phải lỗi của người dùng
+    down = 'destroy';
+    await ok('put', `${path}/image`, admin, PNG);
+    expect(await imageUrl()).not.toBe(before);
+    down = null;
+    const admins = await ok('get', '/admin/categories', admin);
+    expect(admins.find(({ id }: { id: string }) => id === lips.id).imageUrl).toBe(await imageUrl());
+    expect(JSON.stringify(admins)).not.toContain('StorageKey');
+
+    // Còn sản phẩm: không xóa được, và ảnh phải còn nguyên
+    expect((await call('delete', path, admin)).status).toBe(409);
+    expect(await imageUrl()).not.toBeNull();
+    await ok('delete', `${path}/image`, admin);
+    await ok('delete', `${path}/image`, admin);
+    expect(await imageUrl()).toBeNull();
+
+    stored.clear();
+    const empty = await ok('post', '/admin/categories', admin, { name: 'Trống', slug: 'anh-trong', parentId: null });
+    await ok('put', `/admin/categories/${empty.id}/image`, admin, JPEG);
+    await ok('delete', `/admin/categories/${empty.id}`, admin);
+    expect(stored.size).toBe(0);
   });
 
   it('đặt, thay và gỡ ảnh bài Beauty Tips; xóa bài thì xóa ảnh', async () => {

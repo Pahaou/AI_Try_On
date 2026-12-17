@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { ContentStatus } from '@prisma/client';
 import { HttpError } from '../../middleware/error.js';
-import { uploadImage } from '../../services/cloudinary.js';
+import { uploadImage, withImageUrl } from '../../services/cloudinary.js';
 import { purgeNow } from '../media/service.js';
-import { postNotFound, withImageUrl } from '../posts/service.js';
+import { postNotFound } from '../posts/service.js';
 import { readResult } from '../tryon/service.js';
 import * as repository from './repository.js';
 import type { CommunityPostInput, NewPost } from './validators.js';

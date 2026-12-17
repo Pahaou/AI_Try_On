@@ -3,6 +3,8 @@ import type { MakeupType, ShadeFinish } from '@beauty-tryon/ai-engine';
 /** Danh mục hoặc thương hiệu. */
 export type Named = { id: string; name: string; slug: string };
 
+export type Category = Named & { imageUrl: string | null };
+
 export type Shade = {
   id: string;
   code: string;

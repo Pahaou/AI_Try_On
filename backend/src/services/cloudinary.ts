@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { env } from '../config/env.js';
 import { HttpError } from '../middleware/error.js';
 
@@ -59,3 +59,17 @@ export const readPrivateImage = async (key: string) => Buffer.from(await (await 
 
 export const publicImageUrl = (key: string) =>
   `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/c_limit,w_1600/f_auto,q_auto/${key}`;
+
+export const withImageUrl = <T extends { imageStorageKey: string | null }>({ imageStorageKey, ...row }: T) => ({
+  ...row,
+  imageUrl: imageStorageKey && publicImageUrl(imageStorageKey)
+});
+
+/** Đặt hoặc thay ảnh công khai. Mỗi ảnh có khóa mới, nên trình duyệt không hiện lại ảnh cũ trong bộ nhớ đệm. */
+export async function replaceImage(folder: string, image: Buffer, previous: string | null, save: (key: string) => Promise<unknown>) {
+  const key = `${folder}/${randomUUID()}`;
+  await uploadImage(image, key, 'upload');
+  await save(key);
+  // Ảnh mới đã hiện; không xóa được ảnh cũ thì chỉ ghi log (trong send), không báo lỗi cho người dùng
+  if (previous) await destroyImage(previous, 'upload').catch(() => {});
+}

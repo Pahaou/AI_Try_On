@@ -3,6 +3,7 @@ import { CheckField, Field, SelectField, TextAreaField } from '../../components/
 import { useSubmit } from '../../hooks/useSubmit';
 import type { AdminProduct, TaxonomyRow } from '../../types/admin';
 import { TRY_ON_TYPE } from '../../utils/tryon';
+import { ImageField } from './ImageUpload';
 import { PRODUCT_STATUS, toOptions } from './labels';
 import { NameAndSlug } from './NameAndSlug';
 import { SaveBar } from './SaveBar';
@@ -11,22 +12,25 @@ type Props = {
   product?: AdminProduct;
   categories: TaxonomyRow[];
   brands: TaxonomyRow[];
-  onSave: (body: object) => Promise<void>;
+  /** image chỉ có khi tạo mới, và rỗng (size = 0) nếu không chọn tệp */
+  onSave: (body: object, image: File) => Promise<void>;
 };
 
 const options = (rows: TaxonomyRow[]) => rows.map(({ id, name }) => <option key={id} value={id}>{name}</option>);
 
 export function ProductForm({ product, categories, brands, onSave }: Props) {
   const [saved, setSaved] = useState(false);
-  const form = useSubmit(async ({ tryOnType, usageInstructions, ingredients, isFeatured, ...fields }) => {
+  const form = useSubmit(async ({ tryOnType, usageInstructions, ingredients, isFeatured, image, ...fields }) => {
     setSaved(false);
-    await onSave({
+    const body = {
       ...fields,
       tryOnType: tryOnType || null,
       usageInstructions: usageInstructions.trim() || null,
       ingredients: ingredients.split('\n').map((line) => line.trim()).filter(Boolean),
       isFeatured: isFeatured === 'on'
-    });
+    };
+    // useSubmit ghi mọi trường là chuỗi, riêng trường tệp là File
+    await onSave(body, image as unknown as File);
     setSaved(true);
   });
 
@@ -63,6 +67,7 @@ export function ProductForm({ product, categories, brands, onSave }: Props) {
           hint="Mỗi dòng một thành phần, theo thứ tự trên bao bì"
           defaultValue={product?.ingredients.join('\n')}
         />
+        {!product && <ImageField label="Ảnh đại diện (không bắt buộc)" required={false} />}
       </div>
       <SelectField label="Trạng thái" name="status" defaultValue={product?.status ?? 'DRAFT'}>
         {toOptions(PRODUCT_STATUS)}

@@ -21,6 +21,8 @@ const env = {
   CLOUDINARY_CLOUD_NAME: 'e2e',
   CLOUDINARY_API_KEY: 'e2e',
   CLOUDINARY_API_SECRET: 'e2e',
+  // Không bao giờ gọi Gemini thật bằng khóa trong .env
+  GEMINI_API_KEY: '',
   ADMIN_EMAIL: ADMIN.email,
   ADMIN_PASSWORD: ADMIN.password
 };

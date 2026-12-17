@@ -14,6 +14,14 @@ export const ProductImages = ({ product, onSaved }: { product: AdminProduct; onS
         <img src={image.url} alt={`Ảnh ${index + 1}`} loading="lazy" className="aspect-square w-32 bg-nude object-cover" />
         <div className="flex flex-col gap-4">
           <ImageForm image={image} position={index + 1} shades={product.shades} onSaved={onSaved} />
+          <ImageUpload
+            label="Thay ảnh"
+            ariaLabel={`Thay ảnh ${index + 1}`}
+            onUpload={async (file) => {
+              await api.put(`/admin/images/${image.id}`, file, imageConfig(file));
+              onSaved();
+            }}
+          />
           <div className="flex">
             <ActionButton
               label="Xóa ảnh"

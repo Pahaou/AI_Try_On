@@ -1,6 +1,5 @@
-import { randomUUID } from 'node:crypto';
 import { HttpError } from '../../middleware/error.js';
-import { destroyImage, publicImageUrl, uploadImage } from '../../services/cloudinary.js';
+import { destroyImage, replaceImage, withImageUrl } from '../../services/cloudinary.js';
 import type { RecordKey } from '../../validators.js';
 import { purgeNow } from '../media/service.js';
 import * as repository from './repository.js';
@@ -14,11 +13,6 @@ export function toExcerpt(body: string) {
   const cut = text.slice(0, EXCERPT_LENGTH);
   return `${cut.slice(0, cut.lastIndexOf(' ') + 1 || EXCERPT_LENGTH).trimEnd()}…`;
 }
-
-export const withImageUrl = <T extends { imageStorageKey: string | null }>({ imageStorageKey, ...post }: T) => ({
-  ...post,
-  imageUrl: imageStorageKey && publicImageUrl(imageStorageKey)
-});
 
 export const postNotFound = () => new HttpError(404, 'NOT_FOUND', 'Không tìm thấy bài viết');
 
@@ -47,11 +41,8 @@ async function requireArticle(id: string) {
 export const getForAdmin = async (id: string) => withImageUrl(await requireArticle(id));
 
 export async function setImage(id: string, image: Buffer) {
-  const { imageStorageKey: previous } = await requireArticle(id);
-  const key = `posts/${randomUUID()}`;
-  await uploadImage(image, key, 'upload');
-  await repository.setArticleImage(id, key);
-  if (previous) await destroyImage(previous, 'upload');
+  const { imageStorageKey } = await requireArticle(id);
+  await replaceImage('posts', image, imageStorageKey, (key) => repository.setArticleImage(id, key));
 }
 
 export async function removeImage(id: string) {

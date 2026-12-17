@@ -1,5 +1,5 @@
 import { HttpError } from '../../middleware/error.js';
-import { publicImageUrl } from '../../services/cloudinary.js';
+import { publicImageUrl, withImageUrl } from '../../services/cloudinary.js';
 import type { RecordKey } from '../../validators.js';
 import * as repository from './repository.js';
 import type { ProductQuery } from './validators.js';
@@ -10,7 +10,7 @@ export const toPublicProduct = <T extends repository.ProductRow>(product: T) => 
   images: product.images.map(({ storageKey, ...image }) => ({ ...image, url: publicImageUrl(storageKey) }))
 });
 
-export const listCategories = repository.findCategories;
+export const listCategories = async () => (await repository.findCategories()).map(withImageUrl);
 export const listBrands = repository.findBrands;
 
 export async function listProducts(query: ProductQuery) {

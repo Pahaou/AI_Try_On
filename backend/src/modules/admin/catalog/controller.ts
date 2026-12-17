@@ -44,6 +44,10 @@ export const updateImage: RequestHandler = async (request, response) => {
   await service.updateImage(idOf(request.params), schemas.updateImageSchema.parse(request.body));
   response.status(204).end();
 };
+export const setImageFile: RequestHandler = async (request, response) => {
+  await service.setImageFile(idOf(request.params), request.body);
+  response.status(204).end();
+};
 export const deleteImage: RequestHandler = async (request, response) => {
   await service.deleteImage(idOf(request.params));
   response.status(204).end();
@@ -59,9 +63,16 @@ export const updateCategory: RequestHandler = async (request, response) => {
   await service.updateCategory(idOf(request.params), schemas.updateCategorySchema.parse(request.body));
   response.status(204).end();
 };
-// Còn sản phẩm thì khóa ngoại RESTRICT từ chối, và middleware lỗi trả 409
 export const deleteCategory: RequestHandler = async (request, response) => {
-  await repository.deleteCategory(idOf(request.params));
+  await service.deleteCategory(idOf(request.params));
+  response.status(204).end();
+};
+export const setCategoryImage: RequestHandler = async (request, response) => {
+  await service.setCategoryImage(idOf(request.params), request.body);
+  response.status(204).end();
+};
+export const removeCategoryImage: RequestHandler = async (request, response) => {
+  await service.removeCategoryImage(idOf(request.params));
   response.status(204).end();
 };
 

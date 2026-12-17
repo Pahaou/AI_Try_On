@@ -20,7 +20,9 @@ const result = z
     CLOUDINARY_API_KEY: z.string().default(''),
     CLOUDINARY_API_SECRET: z.string().default(''),
     // Cloudinary có máy chủ riêng theo vùng; test trỏ vào máy chủ giả
-    CLOUDINARY_API_URL: z.url({ protocol: /^https?$/ }).default('https://api.cloudinary.com')
+    CLOUDINARY_API_URL: z.url({ protocol: /^https?$/ }).default('https://api.cloudinary.com'),
+    // Bỏ trống thì website vẫn chạy, chỉ không có trợ lý tư vấn
+    GEMINI_API_KEY: z.string().default('')
   })
   .safeParse(process.env);
 

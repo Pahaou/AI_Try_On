@@ -2,13 +2,15 @@ import { useState } from 'react';
 import { SelectField } from '../../components/Field';
 import { ActionButton } from '../../features/admin/ActionButton';
 import { Disclosure } from '../../features/admin/Disclosure';
+import { ImageUpload } from '../../features/admin/ImageUpload';
 import { Loaded } from '../../features/admin/Loaded';
 import { NameAndSlug } from '../../features/admin/NameAndSlug';
 import { SaveBar } from '../../features/admin/SaveBar';
+import { Thumbnail } from '../../features/admin/Thumbnail';
 import { useApi } from '../../hooks/useApi';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { useSubmit } from '../../hooks/useSubmit';
-import { api } from '../../services/api';
+import { api, imageConfig } from '../../services/api';
 import type { TaxonomyRow } from '../../types/admin';
 
 type Kind = 'categories' | 'brands';
@@ -30,6 +32,7 @@ export function TaxonomyPage({ kind }: { kind: Kind }) {
                   <Disclosure
                     summary={
                       <>
+                        {kind === 'categories' && <Thumbnail url={row.imageUrl} />}
                         <span className="min-w-0 break-words">
                           {row.name}
                           {row.parentId && ` (thuộc ${rows.find(({ id }) => id === row.parentId)?.name})`}
@@ -39,6 +42,7 @@ export function TaxonomyPage({ kind }: { kind: Kind }) {
                     }
                   >
                     <TaxonomyForm kind={kind} row={row} rows={rows} onSaved={request.reload} />
+                    {kind === 'categories' && <CategoryImage row={row} onSaved={request.reload} />}
                     <div className="pb-4">
                       {row.productCount === 0 ? (
                         <ActionButton
@@ -63,6 +67,28 @@ export function TaxonomyPage({ kind }: { kind: Kind }) {
           </>
         )}
       </Loaded>
+    </div>
+  );
+}
+
+function CategoryImage({ row, onSaved }: { row: TaxonomyRow; onSaved: () => void }) {
+  const path = `/admin/categories/${row.id}/image`;
+  return (
+    <div className="flex flex-wrap gap-x-5 pb-4">
+      {row.imageUrl && (
+        <div className="flex flex-col gap-2 pt-4">
+          <img src={row.imageUrl} alt={`Ảnh danh mục ${row.name}`} loading="lazy" className="aspect-square w-32 bg-nude object-cover" />
+          <ActionButton label="Gỡ ảnh" confirm={`Gỡ ảnh khỏi danh mục "${row.name}"?`} action={() => api.delete(path).then(onSaved)} />
+        </div>
+      )}
+      <ImageUpload
+        label={row.imageUrl ? 'Thay ảnh' : 'Thêm ảnh'}
+        ariaLabel={`Ảnh của ${row.name}`}
+        onUpload={async (file) => {
+          await api.put(path, file, imageConfig(file));
+          onSaved();
+        }}
+      />
     </div>
   );
 }
