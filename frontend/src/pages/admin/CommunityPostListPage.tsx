@@ -2,6 +2,7 @@ import { Pagination } from '../../components/Pagination';
 import { ActionButton } from '../../features/admin/ActionButton';
 import { Loaded } from '../../features/admin/Loaded';
 import { MODERATION_TABS, StatusTabs } from '../../features/admin/StatusTabs';
+import { PostImage } from '../../features/community/PostImage';
 import { useApi } from '../../hooks/useApi';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
@@ -33,6 +34,7 @@ export function CommunityPostListPage() {
                     {post.title && <h2 className="break-words font-semibold">{post.title}</h2>}
                     <p className="break-words text-sm text-muted">{post.authorName}, {formatDate(post.createdAt)}</p>
                     <p className="mt-2 whitespace-pre-line break-words">{post.body}</p>
+                    <PostImage post={post} />
                   </div>
                   <div className="flex flex-wrap gap-3">
                     {status !== 'PUBLISHED' && (

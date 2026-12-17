@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../db.js';
 import { searchProductIds } from '../../catalog/repository.js';
-import type { BrandInput, CategoryInput, ProductInput, ProductList, ShadeInput, VariantInput } from './validators.js';
+import type { BrandInput, CategoryInput, ImageInput, ProductInput, ProductList, ShadeInput, VariantInput } from './validators.js';
 
 // ---------- Sản phẩm ----------
 
@@ -38,6 +38,10 @@ export const findProduct = (id: string) =>
     include: {
       shades: { orderBy: { code: 'asc' } },
       variants: { orderBy: { sku: 'asc' } },
+      images: {
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+        select: { id: true, shadeId: true, sortOrder: true, storageKey: true }
+      },
       ingredients: { orderBy: { position: 'asc' }, select: { ingredient: { select: { name: true } } } }
     }
   });
@@ -69,6 +73,20 @@ export const createVariant = (productId: string, data: VariantInput) =>
   prisma.productVariant.create({ data: { ...data, productId }, select: { id: true } });
 
 export const updateVariant = (id: string, data: Partial<VariantInput>) => prisma.productVariant.update({ where: { id }, data });
+
+export const productHasShade = async (productId: string, id: string) =>
+  (await prisma.productShade.count({ where: { id, productId } })) > 0;
+
+/** Ảnh mới nằm cuối. */
+export async function createImage(productId: string, storageKey: string, shadeId?: string) {
+  const last = await prisma.productImage.aggregate({ where: { productId }, _max: { sortOrder: true } });
+  const sortOrder = (last._max.sortOrder ?? -1) + 1;
+  return prisma.productImage.create({ data: { productId, storageKey, shadeId, sortOrder }, select: { id: true } });
+}
+
+export const findImage = (id: string) => prisma.productImage.findUnique({ where: { id }, select: { productId: true, storageKey: true } });
+export const updateImage = (id: string, data: ImageInput) => prisma.productImage.update({ where: { id }, data });
+export const deleteImage = (id: string) => prisma.productImage.deleteMany({ where: { id } });
 
 // ---------- Danh mục và thương hiệu ----------
 

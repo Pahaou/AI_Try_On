@@ -37,6 +37,14 @@ export const updateArticle: RequestHandler = async (request, response) => {
   response.status(204).end();
 };
 export const deleteArticle: RequestHandler = async (request, response) => {
-  await repository.deleteArticle(idParamsSchema.parse(request.params).id);
+  await service.deleteArticle(idParamsSchema.parse(request.params).id);
+  response.status(204).end();
+};
+export const setArticleImage: RequestHandler = async (request, response) => {
+  await service.setImage(idParamsSchema.parse(request.params).id, request.body);
+  response.status(204).end();
+};
+export const removeArticleImage: RequestHandler = async (request, response) => {
+  await service.removeImage(idParamsSchema.parse(request.params).id);
   response.status(204).end();
 };

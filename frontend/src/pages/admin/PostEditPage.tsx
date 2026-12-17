@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { SelectField, TextAreaField } from '../../components/Field';
 import { ActionButton } from '../../features/admin/ActionButton';
+import { ImageUpload } from '../../features/admin/ImageUpload';
 import { POST_STATUS, toOptions } from '../../features/admin/labels';
 import { Loaded } from '../../features/admin/Loaded';
 import { NameAndSlug } from '../../features/admin/NameAndSlug';
@@ -9,7 +10,7 @@ import { SaveBar } from '../../features/admin/SaveBar';
 import { useApi } from '../../hooks/useApi';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { useSubmit } from '../../hooks/useSubmit';
-import { api } from '../../services/api';
+import { api, imageConfig } from '../../services/api';
 import type { Post } from '../../types/admin';
 
 export function PostEditPage() {
@@ -55,6 +56,24 @@ function ExistingPost({ id }: { id: string }) {
               request.reload();
             }}
           />
+          <section aria-label="Ảnh bài viết" className="mt-12 border-t border-line pt-6">
+            <h2 className="mb-4 font-display text-2xl">Ảnh bài viết</h2>
+            {post.imageUrl && (
+              <>
+                <img src={post.imageUrl} alt="Ảnh hiện tại" className="mb-4 aspect-[3/2] w-full max-w-md bg-nude object-cover" />
+                <div className="flex">
+                  <ActionButton label="Gỡ ảnh" confirm="Gỡ ảnh khỏi bài này?" action={() => api.delete(`/admin/posts/${id}/image`).then(request.reload)} />
+                </div>
+              </>
+            )}
+            <ImageUpload
+              label={post.imageUrl ? 'Thay ảnh' : 'Thêm ảnh'}
+              onUpload={async (file) => {
+                await api.put(`/admin/posts/${id}/image`, file, imageConfig(file));
+                request.reload();
+              }}
+            />
+          </section>
           <div className="mt-12 flex border-t border-line pt-6">
             <ActionButton
               label="Xóa bài"

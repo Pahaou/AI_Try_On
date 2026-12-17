@@ -29,6 +29,8 @@ export type AdminVariant = {
   isActive: boolean;
 };
 
+export type AdminImage = { id: string; shadeId: string | null; sortOrder: number; url: string };
+
 export type AdminProduct = {
   id: string;
   name: string;
@@ -44,6 +46,7 @@ export type AdminProduct = {
   ingredients: string[];
   shades: AdminShade[];
   variants: AdminVariant[];
+  images: AdminImage[];
 };
 
 /** Danh mục hoặc thương hiệu; chỉ danh mục có parentId. */
@@ -71,6 +74,7 @@ export type CommunityPostRow = {
   id: string;
   title: string | null;
   body: string;
+  imageUrl: string | null;
   authorName: string;
   createdAt: string;
   /** Gửi lại khi duyệt, để máy chủ biết bài có bị sửa sau khi tải hay không */
@@ -87,6 +91,7 @@ export type ReportRow = {
     id: string;
     title?: string | null;
     body: string | null;
+    imageUrl?: string | null;
     status: ReviewStatus;
     authorName: string;
     postId?: string;
@@ -97,7 +102,7 @@ export type ReportRow = {
 
 export type PostStatus = 'PENDING' | 'PUBLISHED';
 export type PostRow = { id: string; title: string; slug: string; status: PostStatus; createdAt: string };
-export type Post = PostRow & { body: string };
+export type Post = PostRow & { body: string; imageUrl: string | null };
 
 export type Dashboard = {
   users: number;

@@ -3,6 +3,7 @@ import { Pagination } from '../../components/Pagination';
 import { ActionButton } from '../../features/admin/ActionButton';
 import { Loaded } from '../../features/admin/Loaded';
 import { MODERATION_TABS, StatusTabs } from '../../features/admin/StatusTabs';
+import { PostImage } from '../../features/community/PostImage';
 import { useApi } from '../../hooks/useApi';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { useUrlFilters } from '../../hooks/useUrlFilters';
@@ -52,6 +53,7 @@ export function ReportListPage() {
                         </p>
                         {target.title && <p className="break-words font-semibold">{target.title}</p>}
                         <p className="line-clamp-6 whitespace-pre-line break-words">{target.body ?? 'Chỉ chấm sao, không có nhận xét.'}</p>
+                        <PostImage post={target} />
                         {target.status === 'PUBLISHED' && (
                           <Link to={publicPath(report)} aria-label={`Xem ${name}`} className="text-link">Xem trên trang</Link>
                         )}

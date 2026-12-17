@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAdmin, requireUser } from '../../middleware/auth.js';
+import { imageBody } from '../../middleware/image.js';
 import * as community from '../community/controller.js';
 import * as posts from '../posts/controller.js';
 import * as reports from '../reports/controller.js';
@@ -21,6 +22,8 @@ adminRouter.post('/products/:id/shades', catalog.createShade);
 adminRouter.patch('/shades/:id', catalog.updateShade);
 adminRouter.post('/products/:id/variants', catalog.createVariant);
 adminRouter.patch('/variants/:id', catalog.updateVariant);
+adminRouter.post('/products/:id/images', imageBody, catalog.createImage);
+adminRouter.route('/images/:id').patch(catalog.updateImage).delete(catalog.deleteImage);
 
 adminRouter.route('/categories').get(catalog.listCategories).post(catalog.createCategory);
 adminRouter.route('/categories/:id').patch(catalog.updateCategory).delete(catalog.deleteCategory);
@@ -41,3 +44,5 @@ adminRouter.patch('/reports/:id', reports.closeReport);
 
 adminRouter.route('/posts').get(posts.listForAdmin).post(posts.createArticle);
 adminRouter.route('/posts/:id').get(posts.getForAdmin).patch(posts.updateArticle).delete(posts.deleteArticle);
+adminRouter.put('/posts/:id/image', imageBody, posts.setArticleImage);
+adminRouter.delete('/posts/:id/image', posts.removeArticleImage);

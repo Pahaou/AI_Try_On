@@ -48,7 +48,7 @@ describe('catalog API', () => {
     expect(item.shades.map((shade: { code: string }) => shade.code)).toEqual(['BERRY-03', 'NUDE-02', 'ROSE-01']);
     expect(item.shades[0]).toMatchObject({ hexColor: '#783E52', finish: 'MATTE', coverage: 0.85 });
     expect(item.images.map((image: { url: string }) => image.url)).toEqual([
-      'https://res.cloudinary.com/test-cloud/image/upload/f_auto,q_auto/products/a'
+      'https://res.cloudinary.com/test-cloud/image/upload/c_limit,w_1600/f_auto,q_auto/products/a'
     ]);
   });
 

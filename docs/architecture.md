@@ -61,7 +61,7 @@ Các lớp giữ đúng yêu cầu Routes, Controllers, Services, Repositories, 
 
 Client gửi ảnh dạng nhị phân, backend kiểm tra đăng nhập, quyền sở hữu, sự đồng ý, dung lượng và chữ ký file rồi mới đẩy lên Cloudinary dưới dạng `authenticated`.
 
-Khi xem, API kiểm tra quyền rồi trả URL có hạn 5 phút tạo bằng `private_download_url`. Không dùng cơ chế token của Cloudinary vì tính năng đó cần gói Advanced. URL dạng này chỉ trả ảnh gốc, không tạo được thumbnail, nên ảnh kết quả được giới hạn cạnh dài 1600 px trước khi lưu.
+Khi xem, API kiểm tra quyền rồi trả URL có hạn 5 phút của API `image/download`. Không dùng cơ chế token của Cloudinary vì tính năng đó cần gói Advanced. URL dạng này chỉ trả ảnh gốc, không tạo được thumbnail, nên ảnh kết quả được giới hạn cạnh dài 1600 px trước khi lưu.
 
 ### 5. Không để sót ảnh khi có lỗi
 
@@ -69,6 +69,7 @@ Database và Cloudinary không chung transaction, nên thứ tự thao tác là:
 
 - **Lưu:** tạo dòng `tryon_results` với `deleted_at` đã đặt, tải ảnh lên, rồi xóa `deleted_at`. Nếu hỏng giữa chừng, dòng đó vẫn được coi là đã xóa và sẽ bị dọn.
 - **Xóa:** đặt `deleted_at` để ẩn ngay, xóa ảnh trên Cloudinary, rồi mới xóa dòng.
+- **Chia sẻ:** bài cộng đồng có ảnh cũng theo cách của bước Lưu. Cloudinary gỡ ảnh công khai khỏi bộ nhớ đệm sau khoảng nửa phút. Bài bị quản trị viên ẩn thì ảnh vẫn còn ở địa chỉ cũ tới khi người đăng xóa bài.
 - **Dọn dẹp:** một tác vụ chạy mỗi giờ xử lý các dòng có `deleted_at` cũ hơn 1 giờ và ảnh gốc đã quá `input_expires_at`. Lỗi thì thử lại ở lượt sau.
 
 Khóa ngoại `tryon_results → tryon_sessions` là `RESTRICT`, nên không thể xóa phiên khi ảnh kết quả chưa được dọn.
@@ -85,7 +86,7 @@ AI-Try-On/
 │   ├── hooks/  stores/  types/  utils/
 ├── backend/
 │   ├── src/
-│   │   ├── modules/     # auth, catalog, tryon, favorites, reviews, posts, assistant, admin
+│   │   ├── modules/     # auth, catalog, tryon, media, favorites, reviews, posts, assistant, admin
 │   │   ├── middleware/  # auth, role, validate, rate limit, error
 │   │   ├── config/      # đọc và kiểm tra biến môi trường
 │   │   ├── services/    # cloudinary, email
@@ -122,7 +123,6 @@ Trình duyệt chỉ cho dùng camera trên HTTPS hoặc `localhost`. Thử bằ
 
 | Thư viện | Dùng cho |
 |---|---|
-| `cloudinary` | Lưu và xóa ảnh |
 | `jose` | Ký và kiểm tra JWT |
 | `nodemailer` | Email đặt lại mật khẩu |
 | `express-rate-limit` | Giới hạn tần suất |

@@ -50,6 +50,16 @@ const variant = z.strictObject({
 export const createVariantSchema = variant;
 export const updateVariantSchema = forUpdate(variant);
 
+export const createImageSchema = z.strictObject({ shadeId: z.uuid().optional() });
+export const updateImageSchema = forUpdate(
+  z.strictObject({
+    /** null = ảnh chung của mọi màu */
+    shadeId: z.uuid().nullable(),
+    /** Số nhỏ hiện trước; ảnh đầu tiên là ảnh đại diện */
+    sortOrder: z.int().min(0).max(1000)
+  })
+);
+
 const brand = z.strictObject({ name: textSchema(120).min(1), slug: slugSchema(140) });
 export const createBrandSchema = brand;
 export const updateBrandSchema = forUpdate(brand);
@@ -62,5 +72,6 @@ export type ProductList = z.infer<typeof productListSchema>;
 export type ProductInput = z.infer<typeof createProductSchema>;
 export type ShadeInput = z.infer<typeof createShadeSchema>;
 export type VariantInput = z.infer<typeof createVariantSchema>;
+export type ImageInput = z.infer<typeof updateImageSchema>;
 export type BrandInput = z.infer<typeof createBrandSchema>;
 export type CategoryInput = z.infer<typeof createCategorySchema>;

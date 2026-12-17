@@ -21,7 +21,7 @@ export const productSelect = {
   },
   images: {
     where: { visibility: 'PUBLIC' },
-    orderBy: { sortOrder: 'asc' },
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     select: { id: true, shadeId: true, storageKey: true }
   }
 } satisfies Prisma.ProductSelect;

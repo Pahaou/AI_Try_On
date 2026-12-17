@@ -10,6 +10,8 @@ x-backend: &backend
     SMTP_URL: ${DOCKER_SMTP_URL:-smtp://mailpit:1025}
     MAIL_FROM: ${MAIL_FROM:-Mai Beauty <no-reply@localhost>}
     CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+    CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+    CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
 
 services:
   postgres:

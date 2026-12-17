@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
-import { ADMIN, CAMERA_FILE, OUTPUT_DIR } from './e2e/fixtures';
+import { ADMIN, CAMERA_FILE, CLOUDINARY, OUTPUT_DIR } from './e2e/fixtures';
 
 const envFile = new URL('../.env', import.meta.url);
 if (existsSync(envFile)) process.loadEnvFile(envFile);
@@ -17,6 +17,10 @@ const env = {
   APP_URL: baseURL,
   // Hộp thư giả của Docker Compose; test đọc email từ đây
   SMTP_URL: 'smtp://127.0.0.1:1025',
+  CLOUDINARY_API_URL: CLOUDINARY,
+  CLOUDINARY_CLOUD_NAME: 'e2e',
+  CLOUDINARY_API_KEY: 'e2e',
+  CLOUDINARY_API_SECRET: 'e2e',
   ADMIN_EMAIL: ADMIN.email,
   ADMIN_PASSWORD: ADMIN.password
 };
@@ -37,6 +41,7 @@ export default defineConfig({
     }
   },
   webServer: [
+    { command: 'node e2e/fake-cloudinary.mjs', url: CLOUDINARY },
     {
       command: 'npm run db:deploy --prefix ../backend && npm run dev --prefix ../backend',
       url: 'http://localhost:3100/api/v1/health',

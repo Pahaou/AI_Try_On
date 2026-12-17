@@ -16,6 +16,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { TipPage } from './pages/TipPage';
 import { TipsPage } from './pages/TipsPage';
+import { TryOnHistoryPage } from './pages/TryOnHistoryPage';
 import { TryOnPage } from './pages/TryOnPage';
 
 // Khách không phải tải mã của khu vực quản trị
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route element={<RequireUser />}>
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="profile/try-on" element={<TryOnHistoryPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
         </Route>
         <Route element={<RequireUser role="ADMIN" />}>

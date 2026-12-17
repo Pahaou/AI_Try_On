@@ -37,6 +37,7 @@ export function ProfilePage() {
           <FormError message={form.error} />
         </form>
       </div>
+      <Section title="Thử màu"><Link to="/profile/try-on" className="text-link">Xem ảnh đã lưu và lịch sử thử</Link></Section>
       <Section title="Yêu thích"><Favorites /></Section>
       <Section title="Đánh giá của tôi"><OwnReviews /></Section>
       <Section title="Bài viết của tôi"><OwnPosts /></Section>

@@ -43,7 +43,8 @@ Chỉ học cấu trúc, không dùng logo, ảnh hay nội dung.
 | `/products`, `/products/:slug` | Danh sách, chi tiết |
 | `/try-on?shade=<id>` | Beauty Studio |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Tài khoản |
-| `/profile` | Hồ sơ, yêu thích, lịch sử, kết quả |
+| `/profile` | Hồ sơ, yêu thích, đánh giá, bài viết |
+| `/profile/try-on` | Ảnh đã lưu, lịch sử thử, chia sẻ lên Cộng đồng |
 | `/tips`, `/tips/:slug` | Beauty Tips |
 | `/community`, `/community/:id` | Bài cộng đồng, bình luận |
 | `/notifications` | Thông báo |

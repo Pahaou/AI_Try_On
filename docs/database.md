@@ -87,7 +87,7 @@ erDiagram
 | Sự đồng ý | `store_input_consent`, `store_result_consent`, `consent_version`, `consent_at` |
 | Metadata | `metadata` (phiên bản model, thiết bị), `tryon_results.parameters` (cường độ) |
 
-Một phiên ứng với một màu đã thử. Đổi cường độ không tạo phiên mới. Phiên của khách không chứa ảnh hay thông tin cá nhân, chỉ phục vụ thống kê.
+Một phiên ứng với một màu đã thử. Đổi cường độ không tạo phiên mới. Xóa lịch sử là xóa hẳn dòng, nên thống kê lượt thử giảm theo. Phiên của khách không chứa ảnh hay thông tin cá nhân, chỉ phục vụ thống kê.
 
 `metadata` không được chứa landmark hay bất kỳ dữ liệu hình học khuôn mặt nào.
 

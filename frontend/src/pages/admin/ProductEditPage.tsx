@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Disclosure } from '../../features/admin/Disclosure';
 import { Loaded } from '../../features/admin/Loaded';
 import { ProductForm } from '../../features/admin/ProductForm';
+import { ProductImages } from '../../features/admin/ProductImages';
 import { ShadeForm } from '../../features/admin/ShadeForm';
 import { VariantForm } from '../../features/admin/VariantForm';
 import { useApi } from '../../hooks/useApi';
@@ -88,6 +89,9 @@ function ExistingProduct({ id, ...taxonomy }: Taxonomy & { id: string }) {
               </Disclosure>
             ))}
             <Disclosure summary="Thêm màu mới"><ShadeForm productId={id} onSaved={request.reload} /></Disclosure>
+          </Section>
+          <Section title="Ảnh" empty={product.images.length === 0 && 'Chưa có ảnh. Cửa hàng đang hiện bảng màu thay cho ảnh.'}>
+            <ProductImages product={product} onSaved={request.reload} />
           </Section>
           <Section title="Phiên bản (SKU)" empty={product.variants.length === 0 && 'Chưa có phiên bản.'}>
             {product.variants.map((variant) => (

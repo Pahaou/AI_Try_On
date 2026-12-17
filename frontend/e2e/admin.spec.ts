@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { ADMIN, FACE_FILE } from './fixtures';
+import { ADMIN, FACE_FILE, showPublicImages } from './fixtures';
 
 const PASSWORD = 'mat-khau-dai';
 const unique = () => crypto.randomUUID().slice(0, 8);
@@ -44,8 +44,9 @@ test('khu vực quản trị: khách phải đăng nhập, người thường kh
   await expect(page.getByRole('link', { name: 'Quản trị' })).toHaveCount(0);
 });
 
-test('tạo sản phẩm có màu và SKU, đăng bán, khách thử được màu đó, thống kê tăng', async ({ page }) => {
+test('tạo sản phẩm có màu, ảnh và SKU, đăng bán, khách thử được màu đó, thống kê tăng', async ({ page }) => {
   test.setTimeout(120_000);
+  await showPublicImages(page.context());
   const name = `Son E2E ${unique()}`;
   await login(page, ADMIN);
   await page.getByRole('link', { name: 'Quản trị', exact: true }).click();
@@ -75,6 +76,20 @@ test('tạo sản phẩm có màu và SKU, đăng bán, khách thử được m�
   await shade.getByRole('button', { name: 'Thêm màu' }).click();
   await expect(page.getByText('01 Đỏ E2E').first()).toBeVisible();
 
+  const upload = page.getByRole('form', { name: 'Thêm ảnh' });
+  for (const position of [1, 2]) {
+    await upload.getByLabel('Tệp ảnh').setInputFiles(FACE_FILE);
+    await upload.getByRole('button', { name: 'Thêm ảnh' }).click();
+    await expect(page.getByRole('img', { name: `Ảnh ${position}`, exact: true })).toBeVisible();
+  }
+  const second = page.getByRole('form', { name: 'Sửa ảnh 2' });
+  await second.getByLabel('Hiện khi chọn màu').selectOption('01 Đỏ E2E');
+  await second.getByRole('button', { name: 'Lưu ảnh' }).click();
+  await expect(second.getByRole('status')).toHaveText('Đã lưu.');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Xóa ảnh 1' }).click();
+  await expect(page.getByRole('img', { name: 'Ảnh 2', exact: true })).toHaveCount(0);
+
   await page.getByText('Thêm phiên bản mới').click();
   const variant = page.getByRole('form', { name: 'Thêm phiên bản' });
   const sku = `E2E-${unique()}`;
@@ -91,6 +106,7 @@ test('tạo sản phẩm có màu và SKU, đăng bán, khách thử được m�
 
   await page.getByRole('link', { name: 'Xem trang sản phẩm' }).click();
   await expect(page.getByText('Dầu jojoba')).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Ảnh sản phẩm' }).getByRole('img')).toHaveCount(1);
   await page.getByRole('main').getByRole('link', { name: /Thử/ }).first().click();
   await expect(page).toHaveURL(/\/try-on\?shade=/);
   const finished = page.waitForResponse((r) => r.url().includes('/tryon/sessions/') && r.request().method() === 'PATCH', { timeout: 60_000 });
@@ -125,6 +141,7 @@ test('danh mục: thêm, sửa, xóa; danh mục còn sản phẩm không có n�
 
 test('bài Beauty Tips: bản nháp, đăng lên trang chủ, rồi xóa', async ({ page }) => {
   const title = `Chọn màu son ${unique()}`;
+  await showPublicImages(page.context());
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Mới nhất' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Beauty Tips' })).toHaveCount(0);
@@ -141,11 +158,15 @@ test('bài Beauty Tips: bản nháp, đăng lên trang chủ, rồi xóa', async
   await page.getByRole('button', { name: 'Lưu bài' }).click();
   await expect(page.getByRole('link', { name: 'Xem bài đã đăng' })).toBeVisible();
   const editUrl = page.url();
+  await page.getByLabel('Tệp ảnh').setInputFiles(FACE_FILE);
+  await page.getByRole('button', { name: 'Thêm ảnh' }).click();
+  await expect(page.getByRole('img', { name: 'Ảnh hiện tại' })).toBeVisible();
 
   await page.goto('/');
   await page.getByRole('region', { name: 'Beauty Tips' }).getByRole('link', { name: title }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   await expect(page.getByRole('article')).toContainText('<b>Đoạn hai</b>.');
+  await expect(page.getByRole('article').locator('img')).toBeVisible();
   const publicUrl = page.url();
 
   await page.goto(editUrl);

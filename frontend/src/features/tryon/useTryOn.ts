@@ -32,7 +32,8 @@ export function useTryOn(shadeId: string) {
   const [stage, setStage] = useState<Stage>({ step: 'start' });
   // Mỗi thao tác mới tăng số này, để kết quả về muộn của thao tác cũ bị bỏ qua
   const run = useRef(0);
-  const triedShades = useRef(new Set<string>());
+  /** Id phiên của từng màu đã thử trên ảnh hiện tại. */
+  const sessions = useRef(new Map<string, Promise<string>>());
 
   useEffect(() => () => void run.current++, []);
 
@@ -41,7 +42,7 @@ export function useTryOn(shadeId: string) {
     const isCurrent = () => current === run.current;
     const metadata = { source: photo.source };
     const finish = startSession(shadeId);
-    triedShades.current = new Set([shadeId]);
+    sessions.current = new Map();
     try {
       setStage({ step: 'working', label: 'Đang tải bộ nhận diện khuôn mặt. Lần đầu có thể mất một lúc.', photo });
       const engine = await loadEngine();
@@ -49,8 +50,10 @@ export function useTryOn(shadeId: string) {
       await nextPaint();
       const start = performance.now();
       const analysis = await engine.analyze(photo.bitmap);
-      finish({ status: 'SUCCEEDED', durationMs: Math.round(performance.now() - start), metadata });
-      if (isCurrent()) setStage({ step: 'ready', engine, analysis, source: photo.source });
+      const session = finish({ status: 'SUCCEEDED', durationMs: Math.round(performance.now() - start), metadata });
+      if (!isCurrent()) return;
+      sessions.current.set(shadeId, session);
+      setStage({ step: 'ready', engine, analysis, source: photo.source });
     } catch (error) {
       const code = toErrorCode(error);
       finish({ status: 'FAILED', errorCode: code, metadata });
@@ -73,13 +76,19 @@ export function useTryOn(shadeId: string) {
     await analyze({ bitmap, source: 'UPLOAD' });
   }
 
-  // Ghi nhận các màu được xem thêm trên cùng một ảnh. Không có durationMs vì ảnh không phải phân tích lại.
+  // Không có durationMs vì ảnh không phải phân tích lại
+  function recordShade(source: PhotoSource) {
+    const session = startSession(shadeId)({ status: 'SUCCEEDED', metadata: { source } });
+    sessions.current.set(shadeId, session);
+    return session;
+  }
+
+  // Ghi nhận các màu được xem thêm trên cùng một ảnh
   const source = stage.step === 'ready' ? stage.source : null;
   useEffect(() => {
-    if (!source || triedShades.current.has(shadeId)) return;
+    if (!source || sessions.current.has(shadeId)) return;
     const timer = setTimeout(() => {
-      triedShades.current.add(shadeId);
-      startSession(shadeId)({ status: 'SUCCEEDED', metadata: { source } });
+      if (!sessions.current.has(shadeId)) recordShade(source);
     }, TRIED_AFTER_MS);
     return () => clearTimeout(timer);
   }, [source, shadeId]);
@@ -95,6 +104,8 @@ export function useTryOn(shadeId: string) {
     closeCamera: () => show({ step: 'start' }),
     cameraFailed: (code: StudioErrorCode) => show({ step: 'failed', code }),
     capture: (bitmap: ImageBitmap) => analyze({ bitmap, source: 'CAMERA' }),
-    retry: analyze
+    retry: analyze,
+    /** Id phiên của màu đang chọn, để lưu ảnh vào. Lần ghi nhận trước hỏng thì ghi lại. */
+    sessionId: async () => (await sessions.current.get(shadeId)?.catch(() => undefined)) ?? recordShade(source!)
   };
 }

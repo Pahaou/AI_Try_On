@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSubmit } from '../hooks/useSubmit';
 import { api } from '../services/api';
 import { useAuth } from '../stores/auth';
+import { Dialog } from './Dialog';
 import { FormError, TextAreaField } from './Field';
 
 type Target = { postId: string } | { commentId: string } | { reviewId: string };
@@ -29,39 +30,30 @@ export function ReportButton({ target, label }: { target: Target; label: string 
 }
 
 function ReportDialog({ target, label, onClose }: { target: Target; label: string; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [sent, setSent] = useState(false);
   const form = useSubmit(async ({ reason }) => {
     await api.post('/reports', { ...target, reason });
     setSent(true);
   });
-  // showModal giữ tiêu điểm trong hộp, nhận phím Esc và trả tiêu điểm về nút khi đóng
-  useEffect(() => dialog.current!.showModal(), []);
-  const close = () => dialog.current!.close();
-
   return (
-    <dialog
-      ref={dialog}
-      onClose={onClose}
-      aria-labelledby="report-title"
-      className="m-auto w-[calc(100%-2.5rem)] max-w-md bg-cream p-6 text-brown backdrop:bg-brown/60"
-    >
-      <h2 id="report-title" className="break-words font-display text-2xl">Báo cáo {label}</h2>
-      {sent ? (
-        <>
-          <p role="status" className="my-5">Đã gửi báo cáo. Quản trị viên sẽ xem xét.</p>
-          <button type="button" className="button primary" autoFocus onClick={close}>Đóng</button>
-        </>
-      ) : (
-        <form onSubmit={form.onSubmit} className="mt-5 flex flex-col gap-4">
-          <TextAreaField label="Lý do" name="reason" required rows={4} maxLength={500} autoFocus />
-          <FormError message={form.error} />
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className="button primary" disabled={form.submitting}>Gửi báo cáo</button>
-            <button type="button" className="button secondary" onClick={close}>Hủy</button>
-          </div>
-        </form>
-      )}
-    </dialog>
+    <Dialog title={`Báo cáo ${label}`} onClose={onClose}>
+      {(close) =>
+        sent ? (
+          <>
+            <p role="status" className="mb-5">Đã gửi báo cáo. Quản trị viên sẽ xem xét.</p>
+            <button type="button" className="button primary" autoFocus onClick={close}>Đóng</button>
+          </>
+        ) : (
+          <form onSubmit={form.onSubmit} className="flex flex-col gap-4">
+            <TextAreaField label="Lý do" name="reason" required rows={4} maxLength={500} autoFocus />
+            <FormError message={form.error} />
+            <div className="flex flex-wrap gap-3">
+              <button type="submit" className="button primary" disabled={form.submitting}>Gửi báo cáo</button>
+              <button type="button" className="button secondary" onClick={close}>Hủy</button>
+            </div>
+          </form>
+        )
+      }
+    </Dialog>
   );
 }

@@ -33,7 +33,7 @@ export const SelectField = ({ label, ...select }: SelectHTMLAttributes<HTMLSelec
 
 export const CheckField = ({ label, ...input }: InputHTMLAttributes<HTMLInputElement> & { label: string }) => (
   <label className="flex min-h-11 items-center gap-2 text-sm">
-    <input type="checkbox" className="h-5 w-5 accent-rose" {...input} />
+    <input type="checkbox" className="h-5 w-5 shrink-0 accent-rose" {...input} />
     {label}
   </label>
 );

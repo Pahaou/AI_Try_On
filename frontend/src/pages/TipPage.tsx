@@ -26,6 +26,7 @@ export function TipPage() {
       <Link to="/tips" className="text-link font-normal">Beauty Tips</Link>
       <h1 className="mt-4 text-balance break-words font-display text-3xl leading-tight lg:text-4xl lg:leading-tight">{tip.title}</h1>
       <time dateTime={tip.createdAt} className="mt-3 block text-sm text-muted">{formatDate(tip.createdAt)}</time>
+      {tip.imageUrl && <img src={tip.imageUrl} alt="" className="mt-8 aspect-[3/2] w-full bg-nude object-cover" />}
       <p className="mt-8 whitespace-pre-line break-words text-lg leading-relaxed">{tip.body}</p>
     </article>
   );

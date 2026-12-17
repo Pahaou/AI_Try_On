@@ -7,6 +7,7 @@ import { ActionButton } from '../features/admin/ActionButton';
 import { Comments } from '../features/community/Comments';
 import { LikeButton } from '../features/community/LikeButton';
 import { PostForm } from '../features/community/PostForm';
+import { PostImage } from '../features/community/PostImage';
 import { useApi } from '../hooks/useApi';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { api } from '../services/api';
@@ -64,6 +65,7 @@ function PostView({ id }: { id: string }) {
           <h1 className="mt-4 text-balance break-words font-display text-3xl leading-tight">{post.title ?? `Bài của ${post.authorName}`}</h1>
           <p className="mt-3 break-words text-sm text-muted">{post.authorName}, {formatDate(post.createdAt)}</p>
           <p className="mt-6 whitespace-pre-line break-words leading-relaxed">{post.body}</p>
+          <PostImage post={post} />
         </article>
       )}
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">

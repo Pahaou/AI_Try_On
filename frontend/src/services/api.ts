@@ -23,6 +23,9 @@ api.interceptors.response.use(undefined, async (error) => {
   return axios.request(config);
 });
 
+/** Gửi chính tệp ảnh làm body. */
+export const imageConfig = (image: Blob) => ({ headers: { 'Content-Type': image.type } });
+
 /** Thông báo lỗi để hiện cho người dùng. */
 export function errorMessage(error: unknown): string {
   if (isAxiosError(error)) {

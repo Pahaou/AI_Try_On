@@ -91,8 +91,7 @@ export const resetPassword = (tokenHash: string, passwordHash: string) =>
  * Giữ lại dòng users để đơn hàng không mất tham chiếu, nhưng không còn dữ liệu nhận ra được người dùng.
  * Phiên thử, kết quả và bài viết được đánh dấu xóa để tác vụ dọn ảnh xử lý.
  */
-export async function anonymizeUser(id: string) {
-  const deletedAt = new Date();
+export async function anonymizeUser(id: string, deletedAt: Date) {
   const owned = { where: { userId: id } };
   await prisma.$transaction([
     prisma.refreshToken.deleteMany(owned),

@@ -1,16 +1,13 @@
-import { env } from '../../config/env.js';
 import { HttpError } from '../../middleware/error.js';
+import { publicImageUrl } from '../../services/cloudinary.js';
 import type { RecordKey } from '../../validators.js';
 import * as repository from './repository.js';
 import type { ProductQuery } from './validators.js';
 
-const imageUrl = (storageKey: string) =>
-  `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto/${storageKey}`;
-
 export const toPublicProduct = <T extends repository.ProductRow>(product: T) => ({
   ...product,
   shades: product.shades.map((shade) => ({ ...shade, coverage: shade.coverage.toNumber() })),
-  images: product.images.map(({ storageKey, ...image }) => ({ ...image, url: imageUrl(storageKey) }))
+  images: product.images.map(({ storageKey, ...image }) => ({ ...image, url: publicImageUrl(storageKey) }))
 });
 
 export const listCategories = repository.findCategories;

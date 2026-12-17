@@ -1,6 +1,7 @@
 import { env } from '../../config/env.js';
 import { HttpError } from '../../middleware/error.js';
 import { sendPasswordReset } from '../../services/email.js';
+import { purgeNow } from '../media/service.js';
 import { hashPassword, verifyPassword } from './password.js';
 import * as repository from './repository.js';
 import { hashToken, randomToken, signAccessToken } from './tokens.js';
@@ -97,5 +98,7 @@ export async function changePassword(user: CurrentUser, currentPassword: string,
 
 export async function deleteAccount(id: string, password: string) {
   await requirePassword(id, password);
-  await repository.anonymizeUser(id);
+  const deletedAt = new Date();
+  await repository.anonymizeUser(id, deletedAt);
+  purgeNow(deletedAt);
 }

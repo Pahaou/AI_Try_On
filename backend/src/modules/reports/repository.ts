@@ -34,7 +34,7 @@ const reportSelect = {
   reason: true,
   createdAt: true,
   reporter: name,
-  post: { select: { id: true, title: true, body: true, status: true, author: name } },
+  post: { select: { id: true, title: true, body: true, imageStorageKey: true, status: true, author: name } },
   comment: { select: { id: true, body: true, status: true, postId: true, user: name } },
   review: { select: { id: true, body: true, rating: true, status: true, user: name, product: { select: { slug: true } } } }
 } satisfies Prisma.ReportSelect;

@@ -8,7 +8,7 @@ export function Footer({ categories = [] }: { categories?: Named[] }) {
         <div className="max-w-sm">
           <p className="font-semibold tracking-[0.12em]">MAI BEAUTY</p>
           <p className="mt-3 text-sm leading-relaxed">
-            Chọn màu, thử ngay trên ảnh của bạn. Ảnh được xử lý trên thiết bị và không gửi đi đâu.
+            Chọn màu, thử ngay trên ảnh của bạn. Ảnh được xử lý trên thiết bị, chỉ gửi đi khi bạn đồng ý lưu.
           </p>
         </div>
         <nav aria-label="Liên kết cuối trang" className="grid grid-cols-2 gap-x-10 text-sm">

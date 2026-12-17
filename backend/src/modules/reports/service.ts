@@ -1,6 +1,7 @@
 import type { ReportStatus } from '@prisma/client';
 import { HttpError } from '../../middleware/error.js';
 import * as community from '../community/service.js';
+import { withImageUrl } from '../posts/service.js';
 import * as reviews from '../reviews/service.js';
 import * as repository from './repository.js';
 import type { ReportInput } from './validators.js';
@@ -18,7 +19,7 @@ export async function createReport(reporterId: string, input: ReportInput) {
 function toTarget({ post, comment, review }: repository.ReportRecord) {
   if (post) {
     const { author, ...rest } = post;
-    return { type: 'POST', ...rest, authorName: author.name };
+    return { type: 'POST', ...withImageUrl(rest), authorName: author.name };
   }
   if (comment) {
     const { user, ...rest } = comment;

@@ -5,6 +5,7 @@ export type CommunityPost = {
   id: string;
   title: string | null;
   body: string;
+  imageUrl: string | null;
   status: ReviewStatus;
   createdAt: string;
   authorName: string;

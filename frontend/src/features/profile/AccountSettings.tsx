@@ -67,7 +67,7 @@ function DeleteForm() {
     <form onSubmit={form.onSubmit} className="flex flex-col gap-4">
       <h3 className="font-semibold">Xóa tài khoản</h3>
       <p className="text-sm leading-relaxed">
-        Tên, email, danh sách yêu thích và đánh giá của bạn sẽ bị xóa. Không thể hoàn tác. Nhập mật khẩu để xác nhận.
+        Tên, email, ảnh đã lưu, lịch sử thử, danh sách yêu thích, đánh giá, bài viết và bình luận của bạn sẽ bị xóa. Không thể hoàn tác. Nhập mật khẩu để xác nhận.
       </p>
       <Field label="Mật khẩu" name="confirmPassword" type="password" autoComplete="current-password" maxLength={128} />
       <FormError message={form.error} />

@@ -33,7 +33,7 @@ export function PhotoStage({ tryOn, layer, shadeName }: Props) {
             <h2 className="font-display text-2xl">Bắt đầu với một bức ảnh</h2>
             <p>Chụp thẳng mặt, đủ sáng, không có gì che mặt.</p>
             <SourceButtons tryOn={tryOn} uploadLabel="Tải ảnh lên" />
-            <p className="text-sm text-muted">Ảnh được xử lý ngay trên thiết bị của bạn, không gửi đi đâu.</p>
+            <p className="text-sm text-muted">Ảnh được xử lý ngay trên thiết bị của bạn. Ảnh chỉ được gửi đi khi bạn chọn lưu và đồng ý.</p>
           </div>
         )}
         {stage.step === 'camera' && (

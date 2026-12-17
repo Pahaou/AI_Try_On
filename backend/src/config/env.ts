@@ -15,7 +15,12 @@ const result = z
     JWT_ACCESS_SECRET: z.string().min(32),
     SMTP_URL: z.url({ protocol: /^smtps?$/ }),
     MAIL_FROM: z.string().min(1).default('Mai Beauty <no-reply@localhost>'),
-    CLOUDINARY_CLOUD_NAME: z.string().default('')
+    // Bỏ trống thì website vẫn chạy, chỉ không lưu được ảnh
+    CLOUDINARY_CLOUD_NAME: z.string().default(''),
+    CLOUDINARY_API_KEY: z.string().default(''),
+    CLOUDINARY_API_SECRET: z.string().default(''),
+    // Cloudinary có máy chủ riêng theo vùng; test trỏ vào máy chủ giả
+    CLOUDINARY_API_URL: z.url({ protocol: /^https?$/ }).default('https://api.cloudinary.com')
   })
   .safeParse(process.env);
 

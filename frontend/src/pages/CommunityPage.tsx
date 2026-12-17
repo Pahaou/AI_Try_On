@@ -5,6 +5,7 @@ import { Pagination } from '../components/Pagination';
 import { PageSkeleton } from '../components/RequireUser';
 import { LikeButton } from '../features/community/LikeButton';
 import { PostForm } from '../features/community/PostForm';
+import { PostImage } from '../features/community/PostImage';
 import { useApi } from '../hooks/useApi';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useUrlFilters } from '../hooks/useUrlFilters';
@@ -72,6 +73,7 @@ function Feed() {
             <p className="break-words text-sm text-muted">{post.authorName}, {formatDate(post.createdAt)}</p>
             {post.title && <h2 className="mt-2 break-words font-display text-xl">{post.title}</h2>}
             <p className="mt-2 line-clamp-5 whitespace-pre-line break-words leading-relaxed">{post.body}</p>
+            <PostImage post={post} />
             <div className="mt-2 flex flex-wrap gap-x-6">
               <LikeButton post={post} />
               {/* Cả bài bấm được, trừ nút thích */}

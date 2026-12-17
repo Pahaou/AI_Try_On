@@ -54,15 +54,15 @@ Nghiệm thu: đạt ngưỡng chất lượng, thử được mọi màu son tr
 
 ## Giai đoạn 5: Lưu kết quả
 
-- [ ] Hộp đồng ý, tải ảnh riêng tư lên Cloudinary, URL có hạn.
-- [ ] Lịch sử, kết quả đã lưu, xóa từng mục và toàn bộ.
-- [ ] Tác vụ dọn ảnh, kiểm thử lỗi giữa chừng.
-- [ ] Xóa tài khoản.
+- [x] Hộp đồng ý, tải ảnh riêng tư lên Cloudinary, URL có hạn.
+- [x] Lịch sử, kết quả đã lưu, xóa từng mục và toàn bộ.
+- [x] Tác vụ dọn ảnh, kiểm thử lỗi giữa chừng.
+- [x] Xóa tài khoản xóa cả ảnh.
 
 ## Giai đoạn 6: Admin
 
 - [x] Quản lý sản phẩm, màu, phiên bản, danh mục, thương hiệu.
-- [ ] Tải ảnh sản phẩm và ảnh bài viết (cần khóa Cloudinary).
+- [x] Tải ảnh sản phẩm và ảnh bài viết.
 - [x] Quản lý người dùng, duyệt đánh giá, bài viết Beauty Tips; khu vực Beauty Tips trên trang chủ.
 - [x] Thống kê lượt thử.
 
@@ -77,7 +77,7 @@ Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn
 ## Giai đoạn 8: Community
 
 - [x] Bài viết, bình luận, thích, báo cáo, thông báo, kiểm duyệt.
-- [ ] Chia sẻ kết quả thử (cần lưu kết quả ở Giai đoạn 5).
+- [x] Chia sẻ kết quả thử.
 
 ## Giai đoạn 9: Beauty Assistant
 
@@ -93,7 +93,6 @@ Seed không ghi đè sản phẩm đã có. Database tạo trước giai đoạn
 | Câu hỏi | Cần trước | Mặc định nếu không có ý kiến |
 |---|---|---|
 | Dịch vụ gửi email thật? | Khi triển khai | Đang dùng hộp thư giả Mailpit; đặt `DOCKER_SMTP_URL` và `MAIL_FROM` để đổi |
-| Thời hạn lưu ảnh? | Giai đoạn 5 | Ảnh gốc 30 ngày, kết quả tới khi người dùng xóa |
-| Tài khoản Cloudinary? | Giai đoạn 5 | Không có mặc định, cần API key |
+| Thời hạn lưu ảnh? | Khi triển khai | Đang dùng: ảnh gốc 30 ngày, kết quả tới khi người dùng xóa |
 | Chatbot dùng mô hình ngôn ngữ nào? | Giai đoạn 9 | Không có mặc định, cần chọn nhà cung cấp |
 | Có làm giỏ hàng và đặt hàng không? | Giai đoạn 10 | Chỉ giữ bảng trong database |

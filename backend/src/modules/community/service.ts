@@ -1,8 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import type { ContentStatus } from '@prisma/client';
 import { HttpError } from '../../middleware/error.js';
-import { postNotFound } from '../posts/service.js';
+import { uploadImage } from '../../services/cloudinary.js';
+import { purgeNow } from '../media/service.js';
+import { postNotFound, withImageUrl } from '../posts/service.js';
+import { readResult } from '../tryon/service.js';
 import * as repository from './repository.js';
-import type { CommunityPostInput } from './validators.js';
+import type { CommunityPostInput, NewPost } from './validators.js';
 
 // Bài của người khác cũng trả 404, để không lộ bài chưa duyệt
 const assertPost = (found: boolean) => {
@@ -13,7 +17,7 @@ const assertComment = (found: boolean) => {
 };
 
 const toPost = ({ authorId, author, _count, likes, ...post }: repository.PostRecord, viewerId?: string) => ({
-  ...post,
+  ...withImageUrl(post),
   kind: 'COMMUNITY',
   authorName: author.name,
   own: authorId === viewerId,
@@ -44,12 +48,25 @@ export async function getPost(id: string, viewerId?: string) {
   return toPost(post, viewerId);
 }
 
-export const createPost = repository.createPost;
+export async function createPost(authorId: string, { tryOnResultId, ...data }: NewPost) {
+  if (!tryOnResultId) return repository.createPost(authorId, data);
+  // Bản sao riêng của bài viết, nên xóa lịch sử thử không làm mất ảnh trong bài
+  const image = await readResult(tryOnResultId, authorId);
+  const imageStorageKey = `posts/${randomUUID()}`;
+  const post = await repository.createPost(authorId, data, { tryOnResultId, imageStorageKey });
+  await uploadImage(image, imageStorageKey, 'upload');
+  assertPost(await repository.revealPost(post.id));
+  return post;
+}
 
 export const updatePost = async (id: string, userId: string, data: CommunityPostInput) =>
   assertPost(await repository.updatePost(id, userId, data));
 
-export const deletePost = async (id: string, userId: string) => assertPost(await repository.deletePost(id, userId));
+export async function deletePost(id: string, userId: string) {
+  const deletedAt = new Date();
+  assertPost(await repository.deletePost(id, userId, deletedAt));
+  purgeNow(deletedAt);
+}
 
 export async function like(id: string, userId: string) {
   assertPost(await repository.isVisible(id));
@@ -75,7 +92,7 @@ export const deleteComment = async (id: string, userId: string) => assertComment
 
 export async function listForModeration(status: ContentStatus, page: number, limit: number) {
   const [rows, total] = await repository.findPostsByStatus(status, page, limit);
-  return { items: rows.map(({ author, ...post }) => ({ ...post, authorName: author.name })), page, limit, total };
+  return { items: rows.map(({ author, ...post }) => ({ ...withImageUrl(post), authorName: author.name })), page, limit, total };
 }
 
 export async function moderatePost(id: string, status: ContentStatus, updatedAt: Date) {

@@ -1,12 +1,16 @@
 import type { MakeupLayer } from '@beauty-tryon/ai-engine';
-import { Download } from 'lucide-react';
+import { Bookmark, Download } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ShadePicker } from '../../components/ShadePicker';
+import { saveInput, saveResult } from '../../services/tryon';
+import { useAuth } from '../../stores/auth';
 import type { Shade } from '../../types/catalog';
 import { formatPrice } from '../../utils/format';
-import type { TryOnProduct } from '../../utils/tryon';
-import { downloadJpeg } from './canvas';
+import { tryOnPath, type TryOnProduct } from '../../utils/tryon';
+import { downloadJpeg, toJpeg } from './canvas';
 import { PhotoStage } from './PhotoStage';
+import { SaveDialog } from './SaveDialog';
 import { TypePicker } from './TypePicker';
 import { useTryOn } from './useTryOn';
 
@@ -19,6 +23,8 @@ export function Studio({ products, product, shade, onSelect }: Props) {
   const sameType = products.filter(({ tryOnType }) => tryOnType === type);
   const [intensity, setIntensity] = useState(80);
   const [downloadFailed, setDownloadFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const user = useAuth((state) => state.user);
   const layer = useMemo<MakeupLayer>(
     () => ({
       type,
@@ -87,6 +93,27 @@ export function Studio({ products, product, shade, onSelect }: Props) {
           <Download size={18} aria-hidden="true" /> Tải ảnh về
         </button>
         {downloadFailed && <p role="alert">Không tạo được ảnh để tải về. Hãy thử lại.</p>}
+        {user ? (
+          <button type="button" className="button secondary" disabled={stage.step !== 'ready'} onClick={() => setSaving(true)}>
+            <Bookmark size={18} aria-hidden="true" /> Lưu vào tài khoản
+          </button>
+        ) : (
+          <p className="text-sm">
+            <Link to="/login" state={{ from: tryOnPath(shade.id) }} className="text-link">Đăng nhập</Link> để lưu ảnh vào tài khoản. Bạn sẽ cần
+            chọn lại ảnh sau khi đăng nhập.
+          </p>
+        )}
+        {saving && stage.step === 'ready' && (
+          <SaveDialog
+            onClose={() => setSaving(false)}
+            saveResult={async () => {
+              await saveResult(await tryOn.sessionId(), await toJpeg(stage.engine.render(stage.analysis, layer)), layer.intensity);
+            }}
+            saveInput={async () => {
+              await saveInput(await tryOn.sessionId(), await toJpeg(stage.analysis.image));
+            }}
+          />
+        )}
         <p className="text-sm text-muted">
           Màu thực tế có thể khác do màn hình và ánh sáng.
           {type === 'FOUNDATION' && ' Ảnh thử chỉ để tham khảo, hãy thử trực tiếp trên da để chọn đúng tông nền.'}

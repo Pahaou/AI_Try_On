@@ -36,6 +36,19 @@ export const updateVariant: RequestHandler = async (request, response) => {
   response.status(204).end();
 };
 
+export const createImage: RequestHandler = async (request, response) => {
+  const { shadeId } = schemas.createImageSchema.parse(request.query);
+  response.status(201).json(await service.createImage(idOf(request.params), request.body, shadeId));
+};
+export const updateImage: RequestHandler = async (request, response) => {
+  await service.updateImage(idOf(request.params), schemas.updateImageSchema.parse(request.body));
+  response.status(204).end();
+};
+export const deleteImage: RequestHandler = async (request, response) => {
+  await service.deleteImage(idOf(request.params));
+  response.status(204).end();
+};
+
 export const listCategories: RequestHandler = async (_request, response) => {
   response.json(await service.listCategories());
 };

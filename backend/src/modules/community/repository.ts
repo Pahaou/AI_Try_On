@@ -13,6 +13,7 @@ const postSelect = (viewerId?: string) =>
     id: true,
     title: true,
     body: true,
+    imageStorageKey: true,
     status: true,
     createdAt: true,
     authorId: true,
@@ -43,15 +44,25 @@ export const readableBy = (viewerId?: string): Prisma.PostWhereInput =>
 export const findPost = (id: string, viewerId?: string) =>
   prisma.post.findFirst({ where: { ...readableBy(viewerId), id }, select: postSelect(viewerId) });
 
-export const createPost = (authorId: string, data: CommunityPostInput) =>
-  prisma.post.create({ data: { ...data, authorId, kind: 'COMMUNITY' }, select: { id: true, status: true } });
+type SharedImage = { tryOnResultId: string; imageStorageKey: string };
+
+/** Bài có ảnh tạm mang dấu đã xóa tới khi ảnh tải lên xong, nên hỏng giữa chừng thì tác vụ dọn ảnh sẽ xóa ảnh. */
+export const createPost = (authorId: string, data: CommunityPostInput, image?: SharedImage) =>
+  prisma.post.create({
+    data: { ...data, ...image, deletedAt: image && new Date(), authorId, kind: 'COMMUNITY' },
+    select: { id: true, status: true }
+  });
+
+/** Trả false khi tài khoản đã bị xóa trong lúc tải ảnh lên. */
+export const revealPost = async (id: string) =>
+  (await prisma.post.updateMany({ where: { id, author: { deletedAt: null } }, data: { deletedAt: null } })).count > 0;
 
 /** Nội dung đã sửa phải được duyệt lại. */
 export const updatePost = async (id: string, authorId: string, data: CommunityPostInput) =>
   (await prisma.post.updateMany({ where: { ...community, id, authorId }, data: { ...data, status: 'PENDING' } })).count > 0;
 
-export const deletePost = async (id: string, authorId: string) =>
-  (await prisma.post.updateMany({ where: { ...community, id, authorId }, data: { deletedAt: new Date() } })).count > 0;
+export const deletePost = async (id: string, authorId: string, deletedAt: Date) =>
+  (await prisma.post.updateMany({ where: { ...community, id, authorId }, data: { deletedAt } })).count > 0;
 
 export const isVisible = async (id: string) => (await prisma.post.count({ where: { ...visiblePost, id } })) > 0;
 
@@ -105,7 +116,7 @@ export const findPostsByStatus = (status: ContentStatus, page: number, limit: nu
       orderBy: newestFirst,
       skip: (page - 1) * limit,
       take: limit,
-      select: { id: true, title: true, body: true, createdAt: true, updatedAt: true, author: { select: { name: true } } }
+      select: { id: true, title: true, body: true, imageStorageKey: true, createdAt: true, updatedAt: true, author: { select: { name: true } } }
     }),
     prisma.post.count({ where })
   ]);

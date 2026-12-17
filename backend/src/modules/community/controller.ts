@@ -2,14 +2,14 @@ import type { RequestHandler } from 'express';
 import { currentUser, viewerId } from '../../middleware/auth.js';
 import { idParamsSchema, moderationQuerySchema, moderationSchema, pageSchema } from '../../validators.js';
 import * as service from './service.js';
-import { commentSchema, communityPostSchema, moderatePostSchema } from './validators.js';
+import { commentSchema, communityPostSchema, createPostSchema, moderatePostSchema } from './validators.js';
 
 export const listOwnPosts: RequestHandler = async (request, response) => {
   const { page, limit } = pageSchema.parse(request.query);
   response.json(await service.listOwnPosts(currentUser(response).id, page, limit));
 };
 export const createPost: RequestHandler = async (request, response) => {
-  response.status(201).json(await service.createPost(currentUser(response).id, communityPostSchema.parse(request.body)));
+  response.status(201).json(await service.createPost(currentUser(response).id, createPostSchema.parse(request.body)));
 };
 export const updatePost: RequestHandler = async (request, response) => {
   const { id } = idParamsSchema.parse(request.params);
